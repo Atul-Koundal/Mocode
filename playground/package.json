@@ -1,0 +1,19 @@
+{
+  "name": "@mocode/playground",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@mocode/parser": "0.1.0",
+    "@mocode/render": "0.1.0",
+    "@mocode/share": "0.1.0",
+    "three": "^0.169.0",
+    "@mocode/export": "0.1.0",
+    "@mocode/embed": "0.1.0"
+  }
+}

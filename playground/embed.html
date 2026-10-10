@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>mocode embed demo</title>
+    <style>
+      body { margin: 0; padding: 24px; background: #0b0e13; color: #e6edf3; font: 14px/1.6 ui-monospace, Menlo, monospace; }
+      mocode-player { height: 360px; max-width: 640px; border: 1px solid #232a36; border-radius: 8px; overflow: hidden; }
+      a { color: #8b98a9; }
+    </style>
+  </head>
+  <body>
+    <h1>&lt;mocode-player&gt;</h1>
+    <p>One tag, one movement. <a href="index.html">Open the playground</a>.</p>
+    <mocode-player>
+      <script type="text/mocode">
+        mocode exercise "Single-arm lateral raise"
+        step "Raise left" 1.4s flow:
+          left.shoulders: abduct 150
+          ground-lock: feet
+        step "Lower left" 1.4s settle:
+          left.shoulders: abduct 0
+          ground-lock: feet
+        step "Raise right" 1.4s flow:
+          right.shoulders: abduct 150
+          ground-lock: feet
+        step "Lower right" 1.4s settle:
+          right.shoulders: abduct 0
+          ground-lock: feet
+      </script>
+    </mocode-player>
+    <script type="module" src="/src/embed.ts"></script>
+  </body>
+</html>
