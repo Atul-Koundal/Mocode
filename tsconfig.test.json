@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["vitest/globals", "node"],
+    "baseUrl": ".",
+    "paths": {
+      "@mocode/parser": ["packages/mocode-parser/src/index.ts"],
+      "@mocode/render": ["packages/mocode-render/src/index.ts"],
+      "@mocode/share": ["packages/mocode-share/src/index.ts"],
+      "@mocode/export": ["packages/mocode-export/src/index.ts"]
+    }
+  },
+  "include": ["packages/*/tests/**/*.ts", "vitest.config.ts"]
+}

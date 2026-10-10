@@ -1,0 +1,31 @@
+{
+  "name": "mocode",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "packages/*",
+    "playground"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w playground",
+    "typecheck": "tsc -b && tsc -p tsconfig.test.json && npm run typecheck -w mocode-vscode",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "eval": "tsc -b && node packages/mocode-eval/dist/cli.js",
+    "build": "tsc -b && npm run build -w playground && npm run build -w mocode-vscode",
+    "clean": "rm -rf packages/*/dist playground/dist packages/vscode-mocode/out playground/.tsbuild packages/*/*.tsbuildinfo *.tsbuildinfo playground/*.tsbuildinfo coverage"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/three": "^0.169.0",
+    "@vitest/coverage-v8": "^2.1.0",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.0",
+    "vitest": "^2.1.0"
+  }
+}
