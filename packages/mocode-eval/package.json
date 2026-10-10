@@ -1,0 +1,14 @@
+{
+  "name": "@mocode/eval",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/cli.js",
+  "bin": { "mocode-eval": "./dist/cli.js" },
+  "dependencies": {
+    "@mocode/parser": "0.1.0",
+    "@mocode/render": "0.1.0",
+    "three": "^0.169.0"
+  }
+}
