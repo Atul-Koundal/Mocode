@@ -1,0 +1,84 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "mocode",
+  "scopeName": "source.mocode",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#header" },
+    { "include": "#step" },
+    { "include": "#cue" },
+    { "include": "#ground-lock" },
+    { "include": "#repeat" },
+    { "include": "#joint" }
+  ],
+  "repository": {
+    "comment": { "name": "comment.line.number-sign.mocode", "match": "#.*$" },
+    "string": { "name": "string.quoted.double.mocode", "match": "\"[^\"]*\"" },
+    "header": {
+      "patterns": [
+        {
+          "match": "^\\s*(mocode)\\s+([A-Za-z][\\w-]*)\\s+(\"[^\"]*\")",
+          "captures": {
+            "1": { "name": "keyword.control.header.mocode" },
+            "2": { "name": "entity.name.type.kind.mocode" },
+            "3": { "name": "string.quoted.double.mocode" }
+          }
+        },
+        {
+          "match": "^\\s*(rig)\\s+([A-Za-z][\\w-]*)",
+          "captures": { "1": { "name": "keyword.control.header.mocode" }, "2": { "name": "entity.name.type.rig.mocode" } }
+        },
+        {
+          "match": "^\\s*(pose)\\s+(start)\\s*(=)\\s*([A-Za-z][\\w-]*)",
+          "captures": {
+            "1": { "name": "keyword.control.header.mocode" },
+            "2": { "name": "variable.parameter.mocode" },
+            "3": { "name": "keyword.operator.assignment.mocode" },
+            "4": { "name": "entity.name.constant.pose.mocode" }
+          }
+        }
+      ]
+    },
+    "step": {
+      "match": "^\\s*(step)\\s+(\"[^\"]*\")\\s+(\\d*\\.?\\d+s)(?:\\s+(settle|drive|flow|snap|linear))?\\s*(:)",
+      "captures": {
+        "1": { "name": "keyword.control.step.mocode" },
+        "2": { "name": "string.quoted.double.mocode" },
+        "3": { "name": "constant.numeric.duration.mocode" },
+        "4": { "name": "support.function.timing.mocode" },
+        "5": { "name": "punctuation.separator.mocode" }
+      }
+    },
+    "cue": {
+      "match": "^\\s*(cue)\\s+(\"[^\"]*\")",
+      "captures": { "1": { "name": "keyword.other.cue.mocode" }, "2": { "name": "string.quoted.double.mocode" } }
+    },
+    "ground-lock": {
+      "match": "^\\s*(ground-lock)\\s*(:)\\s*(feet|none)",
+      "captures": {
+        "1": { "name": "keyword.other.ground-lock.mocode" },
+        "2": { "name": "punctuation.separator.mocode" },
+        "3": { "name": "constant.language.mocode" }
+      }
+    },
+    "repeat": {
+      "match": "^\\s*(repeat)\\s+(\\d+)",
+      "captures": { "1": { "name": "keyword.control.repeat.mocode" }, "2": { "name": "constant.numeric.mocode" } }
+    },
+    "joint": {
+      "begin": "^\\s*(?:(left|right)(\\.))?(spine|chest|neck|shoulders|elbows|hips|knees|ankles)\\s*(:)",
+      "beginCaptures": {
+        "1": { "name": "storage.modifier.side.mocode" },
+        "2": { "name": "punctuation.accessor.mocode" },
+        "3": { "name": "entity.name.function.joint.mocode" },
+        "4": { "name": "punctuation.separator.mocode" }
+      },
+      "end": "$|(?=#)",
+      "patterns": [
+        { "match": "\\b(flex|extend|rotate|abduct|adduct|dorsiflex|plantarflex)\\b", "name": "support.function.action.mocode" },
+        { "match": "[+-]?(?:\\d+\\.?\\d*|\\.\\d+)", "name": "constant.numeric.degrees.mocode" },
+        { "match": ",", "name": "punctuation.separator.comma.mocode" }
+      ]
+    }
+  }
+}

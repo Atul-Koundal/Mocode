@@ -1,0 +1,13 @@
+{
+  "comments": { "lineComment": "#" },
+  "brackets": [],
+  "autoClosingPairs": [{ "open": "\"", "close": "\"", "notIn": ["comment"] }],
+  "surroundingPairs": [["\"", "\""]],
+  "indentationRules": {
+    "increaseIndentPattern": "^\\s*step\\s+\".*\"[^#]*:\\s*(#.*)?$",
+    "decreaseIndentPattern": "^(step|repeat)\\b"
+  },
+  "onEnterRules": [
+    { "beforeText": "^\\s*step\\s+\".*\"[^#]*:\\s*(#.*)?$", "action": { "indent": "indent" } }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2022"],
+    "types": ["vscode"],
+    "baseUrl": ".",
+    "paths": { "@mocode/parser": ["../mocode-parser/src/index.ts"] }
+  },
+  "include": ["src/**/*.ts"]
+}

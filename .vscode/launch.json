@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run mocode extension",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": ["--extensionDevelopmentPath=${workspaceFolder}/packages/vscode-mocode"],
+      "outFiles": ["${workspaceFolder}/packages/vscode-mocode/out/**/*.cjs"],
+      "preLaunchTask": "build mocode extension"
+    }
+  ]
+}

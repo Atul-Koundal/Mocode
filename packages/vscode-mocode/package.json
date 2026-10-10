@@ -1,0 +1,34 @@
+{
+  "name": "mocode-vscode",
+  "displayName": "mocode",
+  "description": "Syntax highlighting, live diagnostics and completions for .mocode movement files.",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "publisher": "mocode",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Programming Languages", "Linters"],
+  "main": "./out/extension.cjs",
+  "activationEvents": ["onLanguage:mocode"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "mocode",
+        "aliases": ["mocode", "Mocode"],
+        "extensions": [".mocode"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      { "language": "mocode", "scopeName": "source.mocode", "path": "./syntaxes/mocode.tmLanguage.json" }
+    ]
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.21.0"
+  }
+}
