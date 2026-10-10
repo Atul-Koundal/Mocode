@@ -1,0 +1,30 @@
+# Conventional deadlift, hinge pattern.
+#
+# Torso pitch is authored with `spine` and `chest`, NOT with `hips`.
+# Version 0.1 is pure forward kinematics: a closing hip angle can either raise
+# the thigh or pitch the torso, and only the planted foot decides which — that
+# needs inverse kinematics. So the hinge is written in the back, which keeps the
+# feet where an author expects them. See SPEC.md, "What version 0.1 does not do".
+mocode exercise "Conventional deadlift"
+rig humanoid
+pose start = standing
+
+step "Hinge to the bar" 1.8s settle:
+  spine: flex 45
+  chest: flex 25
+  knees: flex 25
+  ankles: dorsiflex 8
+  shoulders: flex 5
+  ground-lock: feet
+  cue "Push the hips back, let the bar drag the shins"
+
+step "Lock out" 1.4s drive:
+  spine: flex 0
+  chest: flex 0
+  knees: flex 0
+  ankles: dorsiflex 0
+  shoulders: flex 0
+  ground-lock: feet
+  cue "Stand tall, squeeze the glutes"
+
+repeat 5

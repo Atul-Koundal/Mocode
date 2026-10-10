@@ -1,0 +1,29 @@
+# Single-arm lateral raise. Per-side channels: `left.` and `right.` prefix a
+# sided group (shoulders, elbows, hips, knees, ankles). Midline groups cannot
+# take a side. A later line in a step wins over an earlier one.
+mocode exercise "Single-arm lateral raise"
+rig humanoid
+pose start = standing
+
+step "Raise left" 1.4s flow:
+  left.shoulders: abduct 150
+  left.elbows: flex 10
+  ground-lock: feet
+  cue "Lead with the elbow, keep the right arm relaxed"
+
+step "Lower left" 1.4s settle:
+  left.shoulders: abduct 0
+  left.elbows: flex 0
+  ground-lock: feet
+
+step "Raise right" 1.4s flow:
+  right.shoulders: abduct 150
+  right.elbows: flex 10
+  ground-lock: feet
+
+step "Lower right" 1.4s settle:
+  right.shoulders: abduct 0
+  right.elbows: flex 0
+  ground-lock: feet
+
+repeat 4

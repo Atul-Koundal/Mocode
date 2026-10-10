@@ -1,0 +1,18 @@
+# Dumbbell lateral raise. Pure shoulder abduction, elbows soft.
+mocode exercise "Dumbbell lateral raise"
+rig humanoid
+pose start = standing
+
+step "Raise" 1.5s flow:
+  shoulders: abduct 90
+  elbows: flex 10
+  ground-lock: feet
+  cue "Lead with the elbows, stop at shoulder height"
+
+step "Lower" 1.5s settle:
+  shoulders: abduct 0
+  elbows: flex 0
+  ground-lock: feet
+  cue "Lower under control"
+
+repeat 10

@@ -1,0 +1,26 @@
+# Marching in place. Each knee lifts on its own; ground lock keeps whichever
+# foot is planted on the floor. No weight shift in 0.2, so the pelvis stays
+# put and the planted leg is simply the lower of the two.
+mocode exercise "March in place"
+rig humanoid
+pose start = standing
+
+step "Lift left" 0.5s settle:
+  left.hips: flex 80
+  left.knees: flex 80
+  ground-lock: feet
+  cue "Drive the knee to hip height"
+
+step "Plant left, lift right" 0.5s flow:
+  left.hips: flex 0
+  left.knees: flex 0
+  right.hips: flex 80
+  right.knees: flex 80
+  ground-lock: feet
+
+step "Plant right" 0.5s drive:
+  right.hips: flex 0
+  right.knees: flex 0
+  ground-lock: feet
+
+repeat 8

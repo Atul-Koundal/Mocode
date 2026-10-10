@@ -1,0 +1,22 @@
+# Body-weight squat. Two steps, mirrored, looped.
+mocode exercise "Body-weight squat"
+rig humanoid
+pose start = standing
+
+step "Descend" 1.6s settle:
+  spine: flex 20
+  hips: flex 80
+  knees: flex 92
+  ankles: dorsiflex 12
+  ground-lock: feet
+  cue "Sit the hips back, keep the chest tall"
+
+step "Drive up" 1.2s drive:
+  spine: flex 0
+  hips: flex 0
+  knees: flex 0
+  ankles: dorsiflex 0
+  ground-lock: feet
+  cue "Push the floor away"
+
+repeat 8

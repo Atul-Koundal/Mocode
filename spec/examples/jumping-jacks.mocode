@@ -1,0 +1,17 @@
+# Jumping jacks. Arms overhead, legs out, then back.
+mocode exercise "Jumping jacks"
+rig humanoid
+pose start = standing
+
+step "Out" 0.5s snap:
+  shoulders: abduct 165
+  hips: abduct 30
+  ground-lock: feet
+  cue "Arms overhead, land soft"
+
+step "In" 0.5s snap:
+  shoulders: abduct 0
+  hips: abduct 0
+  ground-lock: feet
+
+repeat 12
