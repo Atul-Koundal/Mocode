@@ -1,0 +1,58 @@
+# @mocode/render
+
+Skeleton, forward kinematics, ground lock and a viewport. Imports
+`@mocode/parser`; the parser never imports this.
+
+```ts
+import { sampleAt, parse } from '@mocode/parser';
+import { createSkeleton, poseSkeleton, worldPosition } from '@mocode/render';
+
+const skeleton = createSkeleton();
+const frame = sampleAt(parse(source), 1.2);
+poseSkeleton(skeleton, frame.channels, frame.groundLock);
+worldPosition(skeleton, 'crown').y;   // 1.75 when standing
+```
+
+`createSkeleton`, `applyPose`, `applyGroundLock`, `poseSkeleton`, `lowestSole`
+and `worldPosition` are headless — they use only `Object3D`, so they run in Node
+and in tests. `createViewer` needs WebGL and a DOM.
+
+## The rig
+
+Roughly 1.75 m to the crown, right-handed, Y-up, facing `+Z`. `+X` is the
+figure's **left**. The bone table in `rig.ts` is declarative: each bone is a
+name, a parent, an offset and an optional joint group. Three.js parenting does
+the forward kinematics.
+
+## Sign convention
+
+Get this right or everything else lies convincingly:
+
+- bones pointing **up** the Y axis (spine, chest, neck) pitch forward on a
+  **positive** X rotation;
+- bones hanging **down** (limbs) pitch forward on a **negative** one;
+- **knee flexion is the exception** — positive, swinging the shin backward;
+- abduction is Z, mirrored between left and right;
+- rotation is Y.
+
+`tests/kinematics.test.ts` has an `anatomical direction` block that asserts which
+way each joint actually bends. An inverted axis passes every other test in the
+file, so those assertions are the real specification of this table.
+
+## Per-side channels
+
+`applyPose` reads `knees.flex.L` before `knees.flex` for the left knee, and
+`.R` for the right. A pose with only symmetric keys still works, so hand-built
+poses in tests need not mention sides.
+
+## Ground lock
+
+`applyGroundLock` finds the lowest of the four sole points (`heel.L/R`,
+`toe.L/R`) and translates the whole root so it sits at `y = 0`. A translation,
+not a solver: it only touches Y. With `ground-lock: none`, the figure is left
+where forward kinematics put it — bend a knee and it floats.
+
+## Not here
+
+No inverse kinematics, so a closing hip angle always swings the thigh, never the
+torso, and a lifted foot does not shift weight onto the other leg. Author torso pitch with `spine` and `chest`. See the spec.
