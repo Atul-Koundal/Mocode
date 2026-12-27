@@ -39,6 +39,23 @@ Get this right or everything else lies convincingly:
 way each joint actually bends. An inverted axis passes every other test in the
 file, so those assertions are the real specification of this table.
 
+## Mr MO
+
+`buildMrMo()` returns the character as plain data: 33 parts, 856 flat-shaded
+triangles, five materials (`skin`, `shirt`, `shorts`, `shoes`, `trim`), each part
+rigidly bound to one bone. `attachMrMo(skeleton)` parents the parts to the bones as
+Three.js meshes; `createViewer` does this by default (`character: 'stick'` gives the
+bare skeleton back).
+
+He is generated from the rig's own dimensions, so his geometry cannot drift from the
+skeleton. The sole's four bottom corners are exactly the rig's `SOLE_CONTACTS`, which
+is why a planted foot rests on the floor to floating-point precision —
+`tests/mrmo.test.ts` asserts the lowest mesh vertex stays on `y = 0` through five of
+the examples.
+
+Parts overlap slightly across each joint so no crack opens when it bends. There is no
+smooth skinning yet.
+
 ## Per-side channels
 
 `applyPose` reads `knees.flex.L` before `knees.flex` for the left knee, and
@@ -47,9 +64,10 @@ poses in tests need not mention sides.
 
 ## Ground lock
 
-`applyGroundLock` finds the lowest of the four sole points (`heel.L/R`,
-`toe.L/R`) and translates the whole root so it sits at `y = 0`. A translation,
-not a solver: it only touches Y. With `ground-lock: none`, the figure is left
+`applyGroundLock` finds the lowest sole contact (`SOLE_CONTACTS`: four corners per foot) and translates the whole root so it sits at `y = 0`. A translation,
+not a solver: it only touches Y. It considers the four corners of each sole, not just
+the centreline, so a foot rolled by an abducted leg stands on its edge instead of
+sinking into the floor. With `ground-lock: none`, the figure is left
 where forward kinematics put it — bend a knee and it floats.
 
 ## Not here

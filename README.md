@@ -31,9 +31,9 @@ changes, and everything else holds its value. The full language is in
 
 ## Status
 
-Version 0.2. Parser, sampler, rig, per-side channels, motion export, web
-component, VS Code extension and eval harness are done and covered by 175 tests
-plus 25 geometric invariants. The format is not yet stable — diagnostic codes are,
+Version 0.3. Parser, sampler, rig, per-side channels, **Mr MO** (the low-poly
+athlete), motion export to JSON, BVH and **GLB**, web component, VS Code extension and
+eval harness are done and covered by the test suite plus the geometric invariants. The format is not yet stable — diagnostic codes are,
 deliberately, so tools can rely on them. Inverse kinematics is the one thing not
 built (see Limitations).
 
@@ -48,6 +48,21 @@ built (see Limitations).
 | `npm run eval` | Geometric invariants over every spec example, non-zero on failure |
 | `npm run build` | Package declarations, the playground bundle, the VS Code extension bundle |
 | `npm run clean` | Remove build output |
+
+## Mr MO
+
+Mr MO is the project's character: a minimal, flat-shaded low-poly athlete — 856
+triangles, five materials — generated from the rig's own dimensions, so he cannot
+drift from the skeleton. The playground shows him by default (a button switches to the
+bare skeleton). `mocode-export --format glb` writes him and a clip into one `.glb`:
+
+```
+npx mocode-export spec/examples/squat.mocode --format glb -o squat.glb
+```
+
+The file passes the Khronos glTF validator and plays back correctly through Three.js.
+It has **not yet been tried in Unity**; [`docs/unity.md`](docs/unity.md) is the
+checklist.
 
 ## Using it
 
@@ -69,7 +84,7 @@ Enable it once under Settings → Pages → Source: GitHub Actions.
 | [`packages/mocode-parser`](packages/mocode-parser) | Text → validated IR, plus `sampleAt()`. Zero dependencies. |
 | [`packages/mocode-render`](packages/mocode-render) | Skeleton, forward kinematics, ground lock, viewer. |
 | `packages/mocode-share` | Documents → URL-safe share tokens. No server, no storage. |
-| [`packages/mocode-export`](packages/mocode-export) | Motion export to JSON and BVH, with a `mocode-export` CLI. |
+| [`packages/mocode-export`](packages/mocode-export) | Motion export to JSON, BVH and GLB (Mr MO + a clip), with a `mocode-export` CLI. |
 | `packages/mocode-embed` | `<mocode-player>` web component. |
 | `packages/vscode-mocode` | VS Code extension: highlighting, live diagnostics, completions. |
 | `packages/mocode-eval` | Headless geometric checks with a CLI. Private. |
@@ -104,6 +119,14 @@ about right. These are the things that stop "about right" from being the standar
   exported file with its own matrix maths — no Three.js — and asserts every End
   Site lands on the same point as the viewer's forward kinematics. Swapping the
   rotation order in that evaluator makes it fail.
+- **Mr MO cannot sink into the floor.** A test poses him through five examples and
+  asserts the lowest vertex of his mesh stays on `y = 0`; reverting ground lock to
+  the old centreline-only version makes it fail on jumping jacks.
+- **The GLB is checked three ways:** the Khronos validator (0 errors, 0 warnings), a
+  playback through Three.js's `GLTFLoader` compared bone by bone against forward
+  kinematics, and the floor test again on the skinned vertices read from the file.
+- **The eval catches authoring bugs, not just engine bugs.** A "feet stay flat"
+  invariant failed on the deadlift example at 17.0° until its ankle was fixed.
 - **Tests run against `src`.** Vitest and Vite both alias the package names to
   source, so nothing is tested through a stale `dist`.
 

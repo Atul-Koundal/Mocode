@@ -167,9 +167,23 @@ forward on a POSITIVE X rotation; bones hanging DOWN (limbs) pitch forward on a
 NEGATIVE one. Knee flexion is the exception — positive, swinging the shin
 backward. Abduction is Z, mirrored between left and right.
 
-**Ground lock.** After posing, the renderer finds the lowest sole and translates
-the whole root so it rests at floor level. It is a translation, not a solver: it
+**Ground lock.** After posing, the renderer finds the lowest sole contact — the four
+corners of each sole — and translates the whole root so it rests at floor level. It is a translation, not a solver: it
 only moves Y.
+
+## Authoring with forward kinematics: compensate the joints you do not drive
+
+There is no inverse kinematics, so every joint is relative to its parent and nothing
+holds a world position for you. Two compensations matter in practice, and the eval
+harness checks the first:
+
+- **Keep planted feet flat.** Foot pitch is the knee angle minus the hip angle minus
+  the dorsiflexion. A squat with `hips: flex 80`, `knees: flex 92` needs
+  `ankles: dorsiflex 12`; a deadlift with `knees: flex 25` and no hip flexion needs
+  `ankles: dorsiflex 25`. Otherwise the figure stands on its toes or heels.
+- **Arms hang off the chest.** Pitching the torso swings the arms backward with it, so
+  to hold them vertical the shoulders must flex by the same amount
+  (`spine: flex 45` + `chest: flex 25` → `shoulders: flex 70`).
 
 ## What version 0.2 does not do
 
@@ -193,6 +207,9 @@ Motion is exported from the same sampler and forward kinematics the viewer uses.
 
 - **JSON** (`format: "mocode-motion"`): a joint list, then per-frame root
   translation in metres and Euler XYZ rotations in degrees.
+- **GLB** (glTF 2.0 binary): Mr MO's skinned mesh, his skeleton and one animation, in
+  metres, right-handed, Y-up, +Z forward. One cycle by default; `--expand-repeat` for
+  every repeat. Bone names replace `.` with `_`. See `docs/unity.md`.
 - **BVH**: a `ROOT`/`JOINT` hierarchy with offsets in centimetres, `Xrotation
   Yrotation Zrotation` channels (the listed order is the multiplication order, which
   matches the rig's Euler XYZ), and the ground-locked root translation in the first
