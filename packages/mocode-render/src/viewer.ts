@@ -9,8 +9,10 @@ import {
   Mesh,
   MeshStandardMaterial,
   PerspectiveCamera,
+  Raycaster,
   Scene,
   SphereGeometry,
+  Vector2,
   Vector3,
   WebGLRenderer
 } from 'three';
@@ -36,6 +38,8 @@ export interface Viewer {
   readonly playing: boolean;
   character: CharacterMode;
   setCharacter(mode: CharacterMode): void;
+  /** The bone under a screen point (client coordinates), or null. Mr MO only. */
+  pick(clientX: number, clientY: number): string | null;
   time: number;
   duration: number;
   onTime?: (seconds: number, duration: number) => void;
@@ -149,6 +153,16 @@ export function createViewer(container: HTMLElement, options: ViewerOptions = {}
     },
     setCharacter(mode: CharacterMode): void {
       showCharacter(mode);
+    },
+    pick(clientX: number, clientY: number): string | null {
+      if (character !== 'mo') return null;
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return null;
+      const ndc = new Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -(((clientY - rect.top) / rect.height) * 2 - 1));
+      const raycaster = new Raycaster();
+      raycaster.setFromCamera(ndc, camera);
+      const hit = raycaster.intersectObjects(mo, false)[0];
+      return hit?.object.parent?.name ?? null;
     },
     time: 0,
     duration: 0,

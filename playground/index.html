@@ -10,7 +10,7 @@
       body { margin:0; height:100vh; display:grid; grid-template-columns: minmax(320px, 34%) 1fr;
              font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--bg); color:var(--ink); }
       .left { display:grid; grid-template-rows: auto 1fr auto; border-right:1px solid var(--line); min-height:0; }
-      .right { display:grid; grid-template-rows: 1fr auto; min-height:0; }
+      .right { display:grid; grid-template-rows: 1fr auto auto; min-height:0; }
       header { padding:10px 14px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; }
       h1 { font-size:14px; margin:0; letter-spacing:.06em; text-transform:uppercase; }
       textarea { width:100%; height:100%; resize:none; border:0; padding:14px; background:var(--panel); color:var(--ink);
@@ -23,6 +23,13 @@
       input[type=range] { flex:1; }
       button { background:#1f2732; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:5px 12px; cursor:pointer; font:inherit; }
       a { color: var(--dim); margin-left: 8px; }
+      #pose { padding:8px 14px; border-top:1px solid var(--line); background:var(--panel); display:grid; gap:6px; max-height:38vh; overflow:auto; }
+      #pose .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+      #pose select { background:#1f2732; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:3px 6px; font:inherit; }
+      #sliders { display:grid; gap:2px; }
+      .slider { display:grid; grid-template-columns: 82px 1fr 74px; gap:8px; align-items:center; }
+      .slider output { text-align:right; color:var(--dim); }
+      .hint { color:var(--dim); font-size:12px; }
       #status { color:var(--dim); white-space:nowrap; }
     </style>
   </head>
@@ -34,6 +41,22 @@
     </div>
     <div class="right">
       <div id="viewport"></div>
+      <div id="pose">
+        <div class="row">
+          <label>step <select id="pose-step"></select></label>
+          <label>joint <select id="pose-group"></select></label>
+          <label id="pose-side-wrap">side <select id="pose-side"><option value="">both</option><option value="L">left</option><option value="R">right</option></select></label>
+          <span class="hint">click Mr MO to pick a joint</span>
+        </div>
+        <div id="sliders"></div>
+        <div class="row">
+          <button id="mirror-step">mirror step</button>
+          <button id="copy-step">copy step</button>
+          <button id="copy-mirrored">copy mirrored</button>
+          <button id="reset-stand">end standing</button>
+          <button id="bundle">Unity bundle (.zip)</button>
+        </div>
+      </div>
       <div id="timeline">
         <button id="playpause">pause</button>
         <input id="scrub" type="range" min="0" max="1000" value="0" />

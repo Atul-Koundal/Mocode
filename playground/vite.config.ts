@@ -14,6 +14,7 @@ export default defineConfig({
       '@mocode/render': src('mocode-render'),
       '@mocode/share': src('mocode-share'),
       '@mocode/export': src('mocode-export'),
+      '@mocode/edit': src('mocode-edit'),
       '@mocode/embed': src('mocode-embed')
     }
   },

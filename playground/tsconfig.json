@@ -25,6 +25,9 @@
     },
     {
       "path": "../packages/mocode-embed"
+    },
+    {
+      "path": "../packages/mocode-edit"
     }
   ]
 }
