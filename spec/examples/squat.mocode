@@ -1,4 +1,6 @@
 # Body-weight squat. Two steps, mirrored, looped.
+# Arms reach forward as a counterbalance. Shoulders hang off the chest, so they
+# must also cancel the 20 degree torso pitch: flex 110 leaves them horizontal.
 mocode exercise "Body-weight squat"
 rig humanoid
 pose start = standing
@@ -8,6 +10,7 @@ step "Descend" 1.6s settle:
   hips: flex 80
   knees: flex 92
   ankles: dorsiflex 12
+  shoulders: flex 110
   ground-lock: feet
   cue "Sit the hips back, keep the chest tall"
 
@@ -16,6 +19,7 @@ step "Drive up" 1.2s drive:
   hips: flex 0
   knees: flex 0
   ankles: dorsiflex 0
+  shoulders: flex 0
   ground-lock: feet
   cue "Push the floor away"
 

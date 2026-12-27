@@ -4,7 +4,14 @@
 # Version 0.1 is pure forward kinematics: a closing hip angle can either raise
 # the thigh or pitch the torso, and only the planted foot decides which — that
 # needs inverse kinematics. So the hinge is written in the back, which keeps the
-# feet where an author expects them. See SPEC.md, "What version 0.1 does not do".
+# feet where an author expects them. See SPEC.md, "What version 0.2 does not do".
+#
+# Two compensations are needed to keep the figure honest:
+#   ankles: dorsiflex 25   foot pitch = knee flex - dorsiflex, so a 25 degree
+#                          knee needs 25 degrees of dorsiflexion to stay flat.
+#   shoulders: flex 70     the arms hang off the chest, which is pitched
+#                          spine 45 + chest 25 = 70 degrees, so they must swing
+#                          forward by the same amount to hang straight down.
 mocode exercise "Conventional deadlift"
 rig humanoid
 pose start = standing
@@ -13,8 +20,8 @@ step "Hinge to the bar" 1.8s settle:
   spine: flex 45
   chest: flex 25
   knees: flex 25
-  ankles: dorsiflex 8
-  shoulders: flex 5
+  ankles: dorsiflex 25
+  shoulders: flex 70
   ground-lock: feet
   cue "Push the hips back, let the bar drag the shins"
 
