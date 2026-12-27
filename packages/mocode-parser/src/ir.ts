@@ -5,7 +5,8 @@ export const TIMINGS = ['settle', 'drive', 'flow', 'snap', 'linear'] as const;
 export type Timing = (typeof TIMINGS)[number];
 export const DEFAULT_TIMING: Timing = 'flow';
 
-export type GroundLock = 'feet' | 'none';
+/** `feet`: rest the lowest sole on the floor. `pin`: also keep the planted foot where it stood. `none`: leave the figure where kinematics put it. */
+export type GroundLock = 'feet' | 'pin' | 'none';
 
 /** Absolute channel targets, in degrees, keyed by "group.channel". */
 export type Pose = Readonly<Record<ChannelKey, number>>;

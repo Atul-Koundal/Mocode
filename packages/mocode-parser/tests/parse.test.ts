@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parse, JOINTS, allChannelKeys, editDistance, didYouMean, stripComment } from '@mocode/parser';
+import { parse, JOINTS, allChannelKeys, editDistance, didYouMean, stripComment, DIAGNOSTIC_CODES, LANGUAGE_VERSION } from '@mocode/parser';
 
 const codes = (source: string): string[] => parse(source).diagnostics.map((d) => d.code);
 const HEAD = 'mocode exercise "T"\n';
@@ -58,6 +58,8 @@ describe('structure', () => {
   it('reads ground-lock, defaulting to none', () => {
     expect(parse(step('  knees: flex 10')).steps[0]?.groundLock).toBe('none');
     expect(parse(step('  ground-lock: feet')).steps[0]?.groundLock).toBe('feet');
+    expect(parse(step('  ground-lock: pin')).steps[0]?.groundLock).toBe('pin');
+    expect(parse(step('  ground-lock: none')).steps[0]?.groundLock).toBe('none');
   });
 
   it('ignores comments and blank lines', () => {
@@ -177,8 +179,16 @@ describe('diagnostics', () => {
     expect(codes(`${HEAD}step "S" soon:\n  knees: flex 10\n`)).toContain('bad-duration');
   });
 
-  it('reports bad-duration for zero seconds', () => {
-    expect(codes(`${HEAD}step "S" 0s:\n  knees: flex 10\n`)).toContain('bad-duration');
+  it('accepts a zero-length step: it sets its pose instantly', () => {
+    const doc = parse(`${HEAD}step "Contact" 0s:\n  knees: flex 10\n`);
+    expect(doc.diagnostics).toEqual([]);
+    expect(doc.steps[0]?.durationSeconds).toBe(0);
+  });
+
+  it('still reports bad-duration for a missing or malformed duration', () => {
+    expect(codes(`${HEAD}step "S" -1s:\n  knees: flex 10\n`)).toContain('bad-duration');
+    expect(codes(`${HEAD}step "S" s:\n  knees: flex 10\n`)).toContain('bad-duration');
+    expect(codes(`${HEAD}step "S":\n  knees: flex 10\n`)).toContain('bad-duration');
   });
 
   it('reports bad-step when the name is missing', () => {
@@ -288,6 +298,71 @@ describe('per-side channels', () => {
   });
 });
 
+describe('wrists and root', () => {
+  it('reads wrist flexion and deviation, per side too', () => {
+    expect(parse(step('  wrists: flex 40, abduct 10')).steps[0]?.targets).toEqual({ 'wrists.flex': 40, 'wrists.abduct': 10 });
+    expect(parse(step('  left.wrists: extend 30')).steps[0]?.targets).toEqual({ 'wrists.flex.L': -30 });
+  });
+
+  it('clamps a wrist to its own range', () => {
+    const doc = parse(step('  wrists: flex 120'));
+    expect(doc.steps[0]?.targets['wrists.flex']).toBe(80);
+    expect(doc.diagnostics[0]?.code).toBe('out-of-range');
+  });
+
+  it('reads root travel with forward / backward / left / right / turn', () => {
+    expect(parse(step('  root: forward 1.4')).steps[0]?.targets).toEqual({ 'root.forward': 1.4 });
+    expect(parse(step('  root: backward 0.5')).steps[0]?.targets).toEqual({ 'root.forward': -0.5 });
+    expect(parse(step('  root: left 0.3')).steps[0]?.targets).toEqual({ 'root.side': 0.3 });
+    expect(parse(step('  root: right 0.3')).steps[0]?.targets).toEqual({ 'root.side': -0.3 });
+    expect(parse(step('  root: turn 90')).steps[0]?.targets).toEqual({ 'root.turn': 90 });
+  });
+
+  it('takes several root channels on one line', () => {
+    expect(parse(step('  root: forward 1, left 0.2, turn 15')).steps[0]?.targets).toEqual({
+      'root.forward': 1,
+      'root.side': 0.2,
+      'root.turn': 15
+    });
+  });
+
+  it('reports the unit in a root clamp warning: metres, not degrees', () => {
+    const d = parse(step('  root: forward 99')).diagnostics[0];
+    expect(d?.code).toBe('out-of-range');
+    expect(d?.message).toContain(' m');
+    expect(d?.message).not.toContain('°');
+  });
+
+  it('keeps degrees for joints', () => {
+    expect(parse(step('  knees: flex 200')).diagnostics[0]?.message).toContain('°');
+  });
+
+  it('gives the root no sides', () => {
+    expect(codes(step('  left.root: forward 1'))).toEqual(['bad-side']);
+  });
+
+  it('does not offer joint actions on the root, nor travel actions on a joint', () => {
+    expect(codes(step('  root: flex 10'))).toEqual(['unknown-action']);
+    expect(codes(step('  knees: forward 10'))).toEqual(['unknown-action']);
+  });
+
+  it('hints a misspelt root action', () => {
+    const d = parse(step('  root: forwad 1')).diagnostics[0];
+    expect(d?.code).toBe('unknown-action');
+    expect(d?.message).toContain('forward');
+  });
+});
+
+describe('contract', () => {
+  it('lists every diagnostic code once', () => {
+    expect(new Set(DIAGNOSTIC_CODES).size).toBe(DIAGNOSTIC_CODES.length);
+  });
+
+  it('names its language version', () => {
+    expect(LANGUAGE_VERSION).toBe('0.3');
+  });
+});
+
 describe('totality', () => {
   const hostile = [
     '',
@@ -330,13 +405,15 @@ describe('totality', () => {
 });
 
 describe('joint table', () => {
-  it('exposes eight groups', () => {
-    expect(Object.keys(JOINTS)).toHaveLength(8);
+  it('exposes ten groups', () => {
+    expect(Object.keys(JOINTS)).toEqual([
+      'spine', 'chest', 'neck', 'shoulders', 'elbows', 'wrists', 'hips', 'knees', 'ankles', 'root'
+    ]);
   });
 
   it('lists every channel key', () => {
     expect(allChannelKeys()).toContain('ankles.dorsiflex');
-    expect(allChannelKeys()).toHaveLength(13);
+    expect(allChannelKeys()).toHaveLength(18);
   });
 
   it('computes edit distance and suggestions', () => {

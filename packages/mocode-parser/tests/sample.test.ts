@@ -125,6 +125,76 @@ describe('easing', () => {
   });
 });
 
+describe('zero-length steps', () => {
+  const doc = parse(`mocode exercise "x"
+step "Contact" 0s:
+  knees: flex 40
+  root: forward 1
+step "Move" 2s linear:
+  knees: flex 80
+  root: forward 3
+`);
+
+  it('applies its whole pose at time zero, with no lead-in from neutral', () => {
+    const c = sampleAt(doc, 0).channels;
+    expect(c['knees.flex']).toBeCloseTo(40, 9);
+    expect(c['root.forward']).toBeCloseTo(1, 9);
+  });
+
+  it('adds no time to the clip, and the next step starts from the instant pose', () => {
+    expect(totalDuration(doc)).toBe(2);
+    expect(sampleAt(doc, 1).channels['knees.flex']).toBeCloseTo(60, 9);
+    expect(sampleAt(doc, 2).channels['knees.flex']).toBeCloseTo(80, 9);
+  });
+
+  it('reports the instant step as the active one at time zero', () => {
+    expect(sampleAt(doc, 0).stepName).toBe('Contact');
+    expect(sampleAt(doc, 0.5).stepName).toBe('Move');
+  });
+
+  it('survives a document of nothing but instant steps', () => {
+    const only = parse(`mocode exercise "x"\nstep "a" 0s:\n  knees: flex 30\n`);
+    expect(totalDuration(only)).toBe(0);
+    expect(sampleAt(only, 0).channels['knees.flex']).toBeCloseTo(30, 9);
+    expect(sampleAt(only, 5).channels['knees.flex']).toBeCloseTo(30, 9);
+  });
+
+  it('repeats the instant pose at the start of every cycle', () => {
+    const looped = parse(`mocode exercise "x"\nstep "a" 0s:\n  knees: flex 30\nstep "b" 1s linear:\n  knees: flex 90\nrepeat 2\n`);
+    expect(sampleAt(looped, 1).channels['knees.flex']).toBeCloseTo(90, 9);
+    expect(sampleAt(looped, 1.5).channels['knees.flex']).toBeCloseTo(60, 9); // restarts at 30, halfway to 90
+  });
+});
+
+describe('root travel sampling', () => {
+  const doc = parse(`mocode exercise "x"
+step "a" 2s linear:
+  root: forward 2, left 1, turn 90
+step "b" 1s linear:
+  root: forward 3
+`);
+
+  it('interpolates travel in metres and turn in degrees', () => {
+    const mid = sampleAt(doc, 1).channels;
+    expect(mid['root.forward']).toBeCloseTo(1, 9);
+    expect(mid['root.side']).toBeCloseTo(0.5, 9);
+    expect(mid['root.turn']).toBeCloseTo(45, 9);
+  });
+
+  it('holds channels a later step does not mention', () => {
+    const end = sampleAt(doc, 3).channels;
+    expect(end['root.forward']).toBeCloseTo(3, 9);
+    expect(end['root.side']).toBeCloseTo(1, 9);
+    expect(end['root.turn']).toBeCloseTo(90, 9);
+  });
+
+  it('applies a wrist per side like any sided group', () => {
+    const d = parse(`mocode exercise "x"\nstep "a" 1s linear:\n  left.wrists: flex 60\n`);
+    expect(sampleAt(d, 1).channels['wrists.flex.L']).toBeCloseTo(60, 9);
+    expect(sampleAt(d, 1).channels['wrists.flex.R']).toBe(0);
+  });
+});
+
 describe('per-side sampling', () => {
   const run = (body: string, t: number) =>
     sampleAt(parse(`mocode exercise "x"\nstep "a" 1s linear:\n${body}\n`), t).channels;

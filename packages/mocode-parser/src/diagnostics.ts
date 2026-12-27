@@ -3,26 +3,29 @@ export type Severity = 'error' | 'warning';
 /**
  * Stable diagnostic codes. Tests and tools match on these, never on message text.
  */
-export type DiagnosticCode =
-  | 'missing-header'
-  | 'bad-header'
-  | 'no-steps'
-  | 'unknown-directive'
-  | 'outside-step'
-  | 'bad-step'
-  | 'bad-duration'
-  | 'unknown-timing'
-  | 'unknown-group'
-  | 'unknown-action'
-  | 'missing-value'
-  | 'bad-number'
-  | 'out-of-range'
-  | 'duplicate-channel'
-  | 'bad-side'
-  | 'bad-ground-lock'
-  | 'bad-repeat'
-  | 'unterminated-string'
-  | 'internal-error';
+export const DIAGNOSTIC_CODES = [
+  'missing-header',
+  'bad-header',
+  'no-steps',
+  'unknown-directive',
+  'outside-step',
+  'bad-step',
+  'bad-duration',
+  'unknown-timing',
+  'unknown-group',
+  'unknown-action',
+  'missing-value',
+  'bad-number',
+  'out-of-range',
+  'duplicate-channel',
+  'bad-side',
+  'bad-ground-lock',
+  'bad-repeat',
+  'unterminated-string',
+  'internal-error'
+] as const;
+
+export type DiagnosticCode = (typeof DIAGNOSTIC_CODES)[number];
 
 export interface Diagnostic {
   readonly code: DiagnosticCode;

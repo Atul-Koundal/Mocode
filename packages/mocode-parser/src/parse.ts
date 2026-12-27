@@ -7,6 +7,7 @@ import {
   sideKey,
   JOINT_GROUPS,
   rangeOf,
+  unitOf,
   type ChannelName,
   type JointGroup
 } from './joints.js';
@@ -136,8 +137,8 @@ export function parse(source: string): MocodeDocument {
           add('bad-duration', 'Expected a duration such as 1.6s.', lineNo, durationCol);
         } else {
           const value = Number.parseFloat(durationWord.slice(0, -1));
-          if (!Number.isFinite(value) || value <= 0) {
-            add('bad-duration', 'Step duration must be greater than zero.', lineNo, durationCol);
+          if (!Number.isFinite(value) || value < 0) {
+            add('bad-duration', 'Step duration must be zero or more.', lineNo, durationCol);
           } else {
             durationSeconds = value;
           }
@@ -177,8 +178,8 @@ export function parse(source: string): MocodeDocument {
           add('outside-step', 'A ground-lock must appear inside a step.', lineNo, col);
           continue;
         }
-        if (m === null || (m[1] !== 'feet' && m[1] !== 'none')) {
-          add('bad-ground-lock', 'Expected: ground-lock: feet | none.', lineNo, col);
+        if (m === null || (m[1] !== 'feet' && m[1] !== 'pin' && m[1] !== 'none')) {
+          add('bad-ground-lock', 'Expected: ground-lock: feet | pin | none.', lineNo, col);
         } else {
           current.groundLock = m[1] as GroundLock;
         }
@@ -239,11 +240,11 @@ export function parse(source: string): MocodeDocument {
           continue;
         }
         if (valueWord === undefined) {
-          add('missing-value', `"${actionWord}" needs an angle in degrees.`, lineNo, partCol + actionWord.length);
+          add('missing-value', `"${actionWord}" needs a value.`, lineNo, partCol + actionWord.length);
           continue;
         }
         if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(valueWord)) {
-          add('bad-number', `"${valueWord}" is not a number of degrees.`, lineNo, partCol + trimmed.indexOf(valueWord));
+          add('bad-number', `"${valueWord}" is not a number.`, lineNo, partCol + trimmed.indexOf(valueWord));
           continue;
         }
 
@@ -257,7 +258,7 @@ export function parse(source: string): MocodeDocument {
           const clamped = Math.min(range.max, Math.max(range.min, value));
           add(
             'out-of-range',
-            `${value}° is outside the range for ${key} (${range.min}…${range.max}); clamped to ${clamped}°.`,
+            `${value}${unitOf(channel)} is outside the range for ${key} (${range.min}…${range.max}${unitOf(channel)}); clamped to ${clamped}${unitOf(channel)}.`,
             lineNo,
             partCol + trimmed.indexOf(valueWord),
             'warning'

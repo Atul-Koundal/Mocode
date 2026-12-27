@@ -11,11 +11,28 @@ export type JointGroup =
   | 'neck'
   | 'shoulders'
   | 'elbows'
+  | 'wrists'
   | 'hips'
   | 'knees'
-  | 'ankles';
+  | 'ankles'
+  | 'root';
 
-export type ChannelName = 'flex' | 'rotate' | 'abduct' | 'dorsiflex';
+export type ChannelName = 'flex' | 'rotate' | 'abduct' | 'dorsiflex' | 'forward' | 'side' | 'turn';
+
+/** Joint channels are degrees; the root's travel channels are metres. */
+export const CHANNEL_UNITS: Readonly<Record<ChannelName, '°' | ' m'>> = {
+  flex: '°',
+  rotate: '°',
+  abduct: '°',
+  dorsiflex: '°',
+  turn: '°',
+  forward: ' m',
+  side: ' m'
+};
+
+export function unitOf(channel: ChannelName): '°' | ' m' {
+  return CHANNEL_UNITS[channel];
+}
 
 const r = (min: number, max: number): Range => ({ min, max });
 
@@ -25,9 +42,13 @@ export const JOINTS: Readonly<Record<JointGroup, Readonly<Partial<Record<Channel
   neck: { flex: r(-50, 50), rotate: r(-70, 70) },
   shoulders: { flex: r(-60, 180), abduct: r(-30, 180) },
   elbows: { flex: r(0, 150) },
+  wrists: { flex: r(-70, 80), abduct: r(-20, 30) },
   hips: { flex: r(-25, 130), abduct: r(-15, 45) },
   knees: { flex: r(0, 150) },
-  ankles: { dorsiflex: r(-45, 30) }
+  ankles: { dorsiflex: r(-45, 30) },
+  // Whole-body travel, in world axes: forward is +Z, side is +X (the figure's left at turn 0),
+  // turn is yaw about +Y (positive turns the figure to its left). Metres and degrees.
+  root: { forward: r(-50, 50), side: r(-50, 50), turn: r(-720, 720) }
 };
 
 export const JOINT_GROUPS = Object.keys(JOINTS) as JointGroup[];
@@ -44,7 +65,23 @@ export const ACTIONS: Readonly<Record<string, { channel: ChannelName; sign: 1 | 
   abduct: { channel: 'abduct', sign: 1 },
   adduct: { channel: 'abduct', sign: -1 },
   dorsiflex: { channel: 'dorsiflex', sign: 1 },
-  plantarflex: { channel: 'dorsiflex', sign: -1 }
+  plantarflex: { channel: 'dorsiflex', sign: -1 },
+  forward: { channel: 'forward', sign: 1 },
+  backward: { channel: 'forward', sign: -1 },
+  left: { channel: 'side', sign: 1 },
+  right: { channel: 'side', sign: -1 },
+  turn: { channel: 'turn', sign: 1 }
+};
+
+/** The action word an editor writes for a channel. */
+export const CANONICAL_ACTION: Readonly<Record<ChannelName, string>> = {
+  flex: 'flex',
+  rotate: 'rotate',
+  abduct: 'abduct',
+  dorsiflex: 'dorsiflex',
+  forward: 'forward',
+  side: 'left',
+  turn: 'turn'
 };
 
 export const ACTION_NAMES = Object.keys(ACTIONS);
@@ -81,7 +118,7 @@ export function actionsOf(group: JointGroup): string[] {
 }
 
 /** Groups that exist on both sides of the body and so accept `left.` / `right.` prefixes. */
-export const SIDED_GROUPS: readonly JointGroup[] = ['shoulders', 'elbows', 'hips', 'knees', 'ankles'];
+export const SIDED_GROUPS: readonly JointGroup[] = ['shoulders', 'elbows', 'wrists', 'hips', 'knees', 'ankles'];
 
 export type BodySide = 'L' | 'R';
 
