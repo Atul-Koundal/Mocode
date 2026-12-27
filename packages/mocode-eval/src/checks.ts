@@ -13,6 +13,8 @@ export interface Trace {
   readonly handRY: number[];
   readonly kneeLY: number[];
   readonly kneeRY: number[];
+  /** Worst pitch of either sole against the floor, degrees. Roll is not pitch. */
+  readonly footPitchDeg: number[];
   readonly first: Vector3[];
   readonly last: Vector3[];
   readonly duration: number;
@@ -38,6 +40,7 @@ export function trace(source: string): Trace {
   const handRY: number[] = [];
   const kneeLY: number[] = [];
   const kneeRY: number[] = [];
+  const footPitchDeg: number[] = [];
   let first: Vector3[] = [];
   let last: Vector3[] = [];
 
@@ -69,6 +72,13 @@ export function trace(source: string): Trace {
     handRY.push(handR);
     kneeLY.push(worldPosition(skeleton, 'knee.L').y);
     kneeRY.push(worldPosition(skeleton, 'knee.R').y);
+    let pitch = 0;
+    for (const side of ['L', 'R'] as const) {
+      const heel = worldPosition(skeleton, `heel.${side}`);
+      const toe = worldPosition(skeleton, `toe.${side}`);
+      pitch = Math.max(pitch, Math.abs((Math.atan2(toe.y - heel.y, Math.hypot(toe.x - heel.x, toe.z - heel.z)) * 180) / Math.PI));
+    }
+    footPitchDeg.push(pitch);
 
     const snapshot = TRACKED.map((name) => worldPosition(skeleton, name));
     if (i === 0) first = snapshot;
@@ -86,6 +96,7 @@ export function trace(source: string): Trace {
     handRY,
     kneeLY,
     kneeRY,
+    footPitchDeg,
     first,
     last,
     duration,

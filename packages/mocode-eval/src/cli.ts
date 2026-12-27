@@ -33,6 +33,21 @@ const noErrors: Check = {
   run: (t) => ({ ok: t.diagnosticErrors === 0, detail: `${t.diagnosticErrors} error(s)` })
 };
 
+/**
+ * A planted foot should stay flat. Foot pitch is the knee angle minus the hip
+ * angle minus the dorsiflexion, so an author who bends the knees without the
+ * matching ankle leaves the figure standing on its toes or heels.
+ */
+function feetFlat(maxDeg: number): Check {
+  return {
+    label: `feet stay flat: sole pitch under ${maxDeg}°`,
+    run: (t) => {
+      const worst = max(t.footPitchDeg);
+      return { ok: worst < maxDeg, detail: `worst sole pitch = ${worst.toFixed(1)}°` };
+    }
+  };
+}
+
 function pelvisDrops(fraction: number): Check {
   return {
     label: `pelvis drops below ${Math.round(fraction * 100)}% of standing height`,
@@ -96,15 +111,16 @@ function alternates(series: (t: Trace) => [number[], number[]], label: string, p
 }
 
 const SUITE: { file: string; checks: Check[] }[] = [
-  { file: 'squat.mocode', checks: [noErrors, grounded, pelvisDrops(0.75), kneeTravelUnder(0.12), returnsHome] },
-  { file: 'deadlift.mocode', checks: [noErrors, grounded, torsoPitchAbove(45), returnsHome] },
-  { file: 'lateral-raise.mocode', checks: [noErrors, grounded, handsAbove(0.95), returnsHome] },
-  { file: 'jumping-jacks.mocode', checks: [noErrors, grounded, handsAbove(1.6), returnsHome] },
+  { file: 'squat.mocode', checks: [noErrors, grounded, feetFlat(3), pelvisDrops(0.75), kneeTravelUnder(0.12), returnsHome] },
+  { file: 'deadlift.mocode', checks: [noErrors, grounded, feetFlat(3), torsoPitchAbove(45), returnsHome] },
+  { file: 'lateral-raise.mocode', checks: [noErrors, grounded, feetFlat(3), handsAbove(0.95), returnsHome] },
+  { file: 'jumping-jacks.mocode', checks: [noErrors, grounded, feetFlat(3), handsAbove(1.6), returnsHome] },
   {
     file: 'single-arm-raise.mocode',
     checks: [
       noErrors,
       grounded,
+      feetFlat(3),
       alternates((t) => [t.handLY, t.handRY], 'one hand above 1.6 m while the other stays below 0.9 m, on both sides', 1.6, 0.9),
       returnsHome
     ]
@@ -114,6 +130,7 @@ const SUITE: { file: string; checks: Check[] }[] = [
     checks: [
       noErrors,
       grounded,
+      feetFlat(3),
       alternates((t) => [t.kneeLY, t.kneeRY], 'one knee above 0.7 m while the other stays below 0.55 m, on both sides', 0.7, 0.55),
       returnsHome
     ]
