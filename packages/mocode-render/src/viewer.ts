@@ -1,7 +1,6 @@
 import {
   AmbientLight,
   BufferGeometry,
-  CapsuleGeometry,
   Color,
   DirectionalLight,
   GridHelper,
@@ -17,10 +16,15 @@ import {
 } from 'three';
 import { sampleAt, totalDuration, type MocodeDocument } from '@mocode/parser';
 import { BONES } from './rig.js';
+import { attachMrMo } from './mrmo.js';
 import { createSkeleton, nodeOf, poseSkeleton, worldPosition, type Skeleton } from './skeleton.js';
+
+export type CharacterMode = 'mo' | 'stick';
 
 export interface ViewerOptions {
   readonly background?: number;
+  /** Mr MO (default) or the bare debug skeleton. */
+  readonly character?: CharacterMode;
 }
 
 export interface Viewer {
@@ -30,6 +34,8 @@ export interface Viewer {
   play(): void;
   pause(): void;
   readonly playing: boolean;
+  character: CharacterMode;
+  setCharacter(mode: CharacterMode): void;
   time: number;
   duration: number;
   onTime?: (seconds: number, duration: number) => void;
@@ -59,25 +65,32 @@ export function createViewer(container: HTMLElement, options: ViewerOptions = {}
   const skeleton = createSkeleton();
   scene.add(skeleton.root);
 
-  const boneMaterial = new MeshStandardMaterial({ color: 0x9ecbff, roughness: 0.6 });
   const jointMaterial = new MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 });
   const segments: { line: Line; from: string; to: string }[] = [];
+  const stick: { visible: boolean }[] = [];
 
   for (const spec of BONES) {
     const joint = new Mesh(new SphereGeometry(0.022, 12, 8), jointMaterial);
     nodeOf(skeleton, spec.name).add(joint);
+    stick.push(joint);
     if (spec.parent !== null) {
       const line = new Line(
         new BufferGeometry().setFromPoints([new Vector3(), new Vector3()]),
         new LineBasicMaterial({ color: 0x9ecbff })
       );
       scene.add(line);
+      stick.push(line);
       segments.push({ line, from: spec.parent, to: spec.name });
     }
   }
-  // Keep a reference so the capsule import is not dead code in bundlers.
-  void CapsuleGeometry;
-  void boneMaterial;
+  const mo = attachMrMo(skeleton);
+  let character: CharacterMode = options.character ?? 'mo';
+  const showCharacter = (mode: CharacterMode): void => {
+    character = mode;
+    for (const mesh of mo) mesh.visible = mode === 'mo';
+    for (const object of stick) object.visible = mode === 'stick';
+  };
+  showCharacter(character);
 
   let doc: MocodeDocument | null = null;
   let time = 0;
@@ -127,6 +140,15 @@ export function createViewer(container: HTMLElement, options: ViewerOptions = {}
     },
     get playing(): boolean {
       return playing;
+    },
+    get character(): CharacterMode {
+      return character;
+    },
+    set character(mode: CharacterMode) {
+      showCharacter(mode);
+    },
+    setCharacter(mode: CharacterMode): void {
+      showCharacter(mode);
     },
     time: 0,
     duration: 0,

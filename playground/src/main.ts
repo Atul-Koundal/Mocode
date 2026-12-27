@@ -101,6 +101,13 @@ function slug(): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'motion';
 }
 
+const characterButton = document.getElementById('character') as HTMLButtonElement;
+characterButton.addEventListener('click', () => {
+  const next = viewer.character === 'mo' ? 'stick' : 'mo';
+  viewer.setCharacter(next);
+  characterButton.textContent = next === 'mo' ? 'stick figure' : 'Mr MO';
+});
+
 document.getElementById('json')?.addEventListener('click', () => {
   download(`${slug()}.json`, toJSON(sampleMotion(parse(editor.value), 30)), 'application/json');
 });
