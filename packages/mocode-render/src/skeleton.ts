@@ -6,7 +6,7 @@ import {
   type GroundLock,
   type JointGroup
 } from '@mocode/parser';
-import { BONES, rotationFor, SOLE_CONTACTS, SOLE_POINTS, type BoneSpec } from './rig.js';
+import { BONES, neutralPositions, rotationFor, SOLE_CONTACTS, SOLE_POINTS, type BoneSpec } from './rig.js';
 
 export interface Skeleton {
   readonly root: Object3D;
@@ -62,7 +62,8 @@ export function applyPose(skeleton: Skeleton, channels: Readonly<Record<ChannelK
     const rotation = rotationFor(spec, read);
     node.rotation.set(rotation.x, rotation.y, rotation.z, 'XYZ');
   }
-  skeleton.root.position.y = 0;
+  // Root travel is in world axes; ground lock then adjusts Y only.
+  skeleton.root.position.set(channels['root.side'] ?? 0, 0, channels['root.forward'] ?? 0);
   skeleton.root.updateMatrixWorld(true);
 }
 
@@ -81,16 +82,78 @@ export function lowestSole(skeleton: Skeleton): number {
   return lowest;
 }
 
+/** Within this height a foot counts as fully planted; above it the pin lets go, smoothly. */
+const PIN_RELEASE = 0.003;
+
+const smoothstep = (x: number): number => {
+  const t = Math.min(1, Math.max(0, x));
+  return t * t * (3 - 2 * t);
+};
+
+/** Where each sole's centre stands in the neutral pose, root at the origin: x = ±0.09, z = 0.06. */
+function neutralFootCentre(side: 'L' | 'R'): [number, number] {
+  const foot = neutralPositions().get(`foot.${side}`)!;
+  const mine = SOLE_CONTACTS.filter((c) => c.bone === `foot.${side}`);
+  const z = mine.reduce((sum, c) => sum + c.offset[2], 0) / mine.length;
+  const x = mine.reduce((sum, c) => sum + c.offset[0], 0) / mine.length;
+  return [foot[0] + x, foot[2] + z];
+}
+
 /**
- * Ground lock: translate the whole root so the lowest sole rests at floor level.
- * A translation, not a solver.
+ * Pin the planted feet: translate the root horizontally so each planted foot stands
+ * where it stood in the neutral pose (plus any root travel and turn the author set).
+ * Feet blend by how close to the floor they are, so lifting a foot never makes the
+ * figure jump. Still a translation, not a solver.
+ */
+function pinFeet(skeleton: Skeleton): void {
+  const root = skeleton.root;
+  const yaw = root.rotation.y;
+  const cos = Math.cos(yaw);
+  const sin = Math.sin(yaw);
+  const point = new Vector3();
+
+  let sx = 0;
+  let sz = 0;
+  let total = 0;
+  for (const side of ['L', 'R'] as const) {
+    const contacts = SOLE_CONTACTS.filter((c) => c.bone === `foot.${side}`);
+    let lowest = Number.POSITIVE_INFINITY;
+    let cx = 0;
+    let cz = 0;
+    for (const contact of contacts) {
+      point.set(contact.offset[0], contact.offset[1], contact.offset[2]);
+      nodeOf(skeleton, contact.bone).localToWorld(point);
+      lowest = Math.min(lowest, point.y);
+      cx += point.x / contacts.length;
+      cz += point.z / contacts.length;
+    }
+    const weight = 1 - smoothstep(lowest / PIN_RELEASE);
+    const [lx, lz] = neutralFootCentre(side);
+    // The neutral foot centre, carried by the author's root travel and yaw.
+    const rx = root.position.x + lx * cos + lz * sin;
+    const rz = root.position.z - lx * sin + lz * cos;
+    sx += (rx - cx) * weight;
+    sz += (rz - cz) * weight;
+    total += weight;
+  }
+  if (total <= 0) return;
+  root.position.x += sx / total;
+  root.position.z += sz / total;
+  root.updateMatrixWorld(true);
+}
+
+/**
+ * Ground lock: translate the whole root so the lowest sole rests at floor level
+ * (`feet`), and with `pin` also keep the planted foot where it stood. A translation,
+ * not a solver.
  */
 export function applyGroundLock(skeleton: Skeleton, mode: GroundLock): void {
-  if (mode !== 'feet') return;
+  if (mode === 'none') return;
   const lowest = lowestSole(skeleton);
   if (!Number.isFinite(lowest)) return;
   skeleton.root.position.y -= lowest;
   skeleton.root.updateMatrixWorld(true);
+  if (mode === 'pin') pinFeet(skeleton);
 }
 
 export function poseSkeleton(

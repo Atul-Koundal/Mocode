@@ -1,5 +1,5 @@
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, type Object3D } from 'three';
-import { BONES, FOOT_HALF_WIDTH, RIG_DIMENSIONS as D } from './rig.js';
+import { FOOT_HALF_WIDTH, RIG_DIMENSIONS as D, neutralPositions } from './rig.js';
 import { nodeOf, type Skeleton } from './skeleton.js';
 
 /**
@@ -170,16 +170,6 @@ function finish(name: string, bone: string, material: MoMaterial, tris: Tri[]): 
 }
 
 // ---------------------------------------------------------------- the character
-
-/** Neutral-pose world position of every bone: the sum of offsets down the hierarchy. */
-export function neutralPositions(): Map<string, V3> {
-  const out = new Map<string, V3>();
-  for (const bone of BONES) {
-    const parent = bone.parent === null ? ([0, 0, 0] as V3) : out.get(bone.parent)!;
-    out.set(bone.name, [parent[0] + bone.offset[0], parent[1] + bone.offset[1], parent[2] + bone.offset[2]]);
-  }
-  return out;
-}
 
 export function buildMrMo(options: MrMoOptions = {}): MrMoData {
   const at = neutralPositions();

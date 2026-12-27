@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { parse, sampleAt, totalDuration, neutralPose, type ChannelKey } from '@mocode/parser';
+import { Vector3 } from 'three';
 import {
+  SOLE_CONTACTS,
   createSkeleton,
   poseSkeleton,
   applyPose,
@@ -15,7 +17,7 @@ import {
 
 const EPS = 1e-6;
 
-function posed(overrides: Record<string, number> = {}, groundLock: 'feet' | 'none' = 'feet') {
+function posed(overrides: Record<string, number> = {}, groundLock: 'feet' | 'pin' | 'none' = 'feet') {
   const channels: Record<ChannelKey, number> = { ...neutralPose(), ...overrides };
   const skeleton = createSkeleton();
   poseSkeleton(skeleton, channels, groundLock);
@@ -241,6 +243,84 @@ describe('forward kinematics', () => {
   });
 });
 
+describe('wrists', () => {
+  it('wrist flexion carries the fingertips forward, extension carries them back', () => {
+    const neutral = worldPosition(posed({}, 'none'), 'handTip.L');
+    expect(worldPosition(posed({ 'wrists.flex': 60 }, 'none'), 'handTip.L').z).toBeGreaterThan(neutral.z + 0.1);
+    expect(worldPosition(posed({ 'wrists.flex': -50 }, 'none'), 'handTip.L').z).toBeLessThan(neutral.z - 0.1);
+  });
+
+  it('wrist abduction moves each hand away from the midline', () => {
+    const neutral = posed({}, 'none');
+    const wide = posed({ 'wrists.abduct': 25 }, 'none');
+    expect(worldPosition(wide, 'handTip.L').x).toBeGreaterThan(worldPosition(neutral, 'handTip.L').x + 0.03);
+    expect(worldPosition(wide, 'handTip.R').x).toBeLessThan(worldPosition(neutral, 'handTip.R').x - 0.03);
+  });
+
+  it('bends at the wrist: the hand moves, the forearm does not', () => {
+    const neutral = posed({}, 'none');
+    const bent = posed({ 'wrists.flex': 60 }, 'none');
+    expect(worldPosition(bent, 'hand.L').distanceTo(worldPosition(neutral, 'hand.L'))).toBeLessThan(1e-9);
+    expect(worldPosition(bent, 'elbow.L').distanceTo(worldPosition(neutral, 'elbow.L'))).toBeLessThan(1e-9);
+  });
+
+  it('flexes one wrist alone with a per-side key', () => {
+    const skeleton = posed({ 'wrists.flex.R': 60 }, 'none');
+    expect(worldPosition(skeleton, 'handTip.R').z).toBeGreaterThan(0.1);
+    expect(worldPosition(skeleton, 'handTip.L').z).toBeCloseTo(0, 9);
+  });
+});
+
+describe('root travel', () => {
+  it('moves the whole figure forward along +Z, soles still on the floor', () => {
+    const skeleton = posed({ 'root.forward': 2 });
+    expect(worldPosition(skeleton, 'pelvis').z).toBeCloseTo(2, 9);
+    expect(worldPosition(skeleton, 'pelvis').x).toBeCloseTo(0, 9);
+    expect(worldPosition(skeleton, 'pelvis').y).toBeCloseTo(0.95, 9);
+    expect(Math.abs(lowestSole(skeleton))).toBeLessThan(EPS);
+  });
+
+  it('moves the figure to its left along +X', () => {
+    const skeleton = posed({ 'root.side': 1.5 });
+    expect(worldPosition(skeleton, 'pelvis').x).toBeCloseTo(1.5, 9);
+    expect(worldPosition(skeleton, 'shoulder.L').x).toBeGreaterThan(worldPosition(skeleton, 'shoulder.R').x);
+  });
+
+  it('keeps ground lock vertical only: travel is not undone', () => {
+    const skeleton = posed({ 'knees.flex': 60, 'root.forward': 1, 'root.side': -2 });
+    expect(worldPosition(skeleton, 'pelvis').z).toBeCloseTo(1, 9);
+    expect(worldPosition(skeleton, 'pelvis').x).toBeCloseTo(-2, 9);
+    expect(Math.abs(lowestSole(skeleton))).toBeLessThan(EPS);
+  });
+
+  it('turns the figure to its left: +Z toward +X', () => {
+    const skeleton = posed({ 'root.turn': 90 });
+    const heel = worldPosition(skeleton, 'heel.L');
+    const toe = worldPosition(skeleton, 'toe.L');
+    expect(toe.x - heel.x).toBeGreaterThan(0.2); // now facing +X
+    expect(Math.abs(toe.z - heel.z)).toBeLessThan(1e-9);
+    expect(worldPosition(skeleton, 'shoulder.L').z).toBeCloseTo(-0.19, 9); // its left is now -Z
+  });
+
+  it('a full turn returns every bone to where it started', () => {
+    const a = posed({ 'hips.flex': 40, 'shoulders.abduct': 60 });
+    const b = posed({ 'hips.flex': 40, 'shoulders.abduct': 60, 'root.turn': 360 });
+    for (const bone of BONES) {
+      expect(worldPosition(a, bone.name).distanceTo(worldPosition(b, bone.name))).toBeLessThan(1e-9);
+    }
+  });
+
+  it('turning about the root leaves height and shape alone', () => {
+    const before = posed({ 'knees.flex': 70, 'hips.flex': 70 });
+    const after = posed({ 'knees.flex': 70, 'hips.flex': 70, 'root.turn': 133 });
+    expect(worldPosition(after, 'crown').y).toBeCloseTo(worldPosition(before, 'crown').y, 9);
+    expect(worldPosition(after, 'crown').distanceTo(worldPosition(after, 'pelvis'))).toBeCloseTo(
+      worldPosition(before, 'crown').distanceTo(worldPosition(before, 'pelvis')),
+      9
+    );
+  });
+});
+
 describe('per-side kinematics', () => {
   it('a left-only shoulder abduction lifts the left hand and leaves the right alone', () => {
     const neutral = posed({}, 'none');
@@ -277,5 +357,92 @@ describe('per-side kinematics', () => {
   it('a left hip flex raises the left knee above the right', () => {
     const skeleton = posed({ 'hips.flex.L': 80, 'knees.flex.L': 80 });
     expect(worldPosition(skeleton, 'knee.L').y).toBeGreaterThan(worldPosition(skeleton, 'knee.R').y + 0.2);
+  });
+});
+
+describe('ground-lock: pin', () => {
+  const pinned = (overrides: Record<string, number>) => posed(overrides, 'pin');
+  const centre = (skeleton: ReturnType<typeof posed>, side: 'L' | 'R') => {
+    const p = new Vector3();
+    let n = 0;
+    for (const c of SOLE_CONTACTS.filter((k) => k.bone === `foot.${side}`)) {
+      p.add(skeleton.nodes.get(c.bone)!.localToWorld(new Vector3(...c.offset)));
+      n++;
+    }
+    return p.divideScalar(n);
+  };
+
+  it('leaves a neutral figure exactly where it stands', () => {
+    const skeleton = pinned({});
+    expect(centre(skeleton, 'L').x).toBeCloseTo(0.09, 9);
+    expect(centre(skeleton, 'L').z).toBeCloseTo(0.06, 9);
+    expect(worldPosition(skeleton, 'pelvis').z).toBeCloseTo(0, 9);
+  });
+
+  it('keeps both feet where they stood through a deep squat, so the pelvis goes back', () => {
+    const squat = { 'hips.flex': 100, 'knees.flex': 120, 'ankles.dorsiflex': 20, 'spine.flex': 30 };
+    const skeleton = pinned(squat);
+    for (const side of ['L', 'R'] as const) {
+      expect(centre(skeleton, side).x).toBeCloseTo(side === 'L' ? 0.09 : -0.09, 9);
+      expect(centre(skeleton, side).z).toBeCloseTo(0.06, 9);
+    }
+    expect(worldPosition(skeleton, 'pelvis').z).toBeLessThan(-0.2); // hips sat back
+    expect(Math.abs(lowestSole(skeleton))).toBeLessThan(EPS);
+  });
+
+  it('plain `feet` lets the same squat slide the feet forward instead', () => {
+    const free = posed({ 'hips.flex': 100, 'knees.flex': 120, 'ankles.dorsiflex': 20 }, 'feet');
+    expect(centre(free, 'L').z).toBeGreaterThan(0.2);
+    expect(worldPosition(free, 'pelvis').z).toBeCloseTo(0, 9);
+  });
+
+  it('pins only the planted foot: a raised foot goes where its leg takes it', () => {
+    const skeleton = pinned({ 'hips.flex.L': 80, 'knees.flex.L': 80 });
+    expect(centre(skeleton, 'R').x).toBeCloseTo(-0.09, 9);
+    expect(centre(skeleton, 'R').z).toBeCloseTo(0.06, 9);
+    expect(centre(skeleton, 'L').y).toBeGreaterThan(0.1);
+  });
+
+  it('carries the author\u2019s root travel: the planted foot is pinned to where the figure was sent', () => {
+    const skeleton = pinned({ 'root.forward': 2, 'root.side': -1, 'hips.flex': 90, 'knees.flex': 100, 'ankles.dorsiflex': 10 });
+    expect(centre(skeleton, 'L').x).toBeCloseTo(0.09 - 1, 9);
+    expect(centre(skeleton, 'L').z).toBeCloseTo(0.06 + 2, 9);
+  });
+
+  it('carries the author\u2019s turn too', () => {
+    const skeleton = pinned({ 'root.turn': 90, 'hips.flex': 90, 'knees.flex': 100, 'ankles.dorsiflex': 10 });
+    // Turned left by 90 degrees, the neutral foot (0.09, 0.06) lands at (0.06, -0.09).
+    expect(centre(skeleton, 'L').x).toBeCloseTo(0.06, 9);
+    expect(centre(skeleton, 'L').z).toBeCloseTo(-0.09, 9);
+  });
+
+  it('is continuous: lifting a foot never makes the figure jump', () => {
+    let previous: Vector3 | undefined;
+    let worst = 0;
+    for (let a = 0; a <= 90; a += 0.5) {
+      const p = worldPosition(pinned({ 'hips.flex.L': a, 'knees.flex.L': a }), 'pelvis');
+      if (previous !== undefined) worst = Math.max(worst, p.distanceTo(previous));
+      previous = p;
+    }
+    expect(worst).toBeLessThan(0.01); // under 1 cm per half degree
+  });
+
+  it('only ever translates: the pose itself is unchanged', () => {
+    const squat = { 'hips.flex': 80, 'knees.flex': 92, 'spine.flex': 20, 'shoulders.flex': 60 };
+    const a = posed(squat, 'feet');
+    const b = pinned(squat);
+    const delta = worldPosition(b, 'pelvis').sub(worldPosition(a, 'pelvis'));
+    for (const bone of BONES) {
+      const moved = worldPosition(b, bone.name).sub(worldPosition(a, bone.name));
+      expect(moved.distanceTo(delta)).toBeLessThan(1e-9);
+    }
+    expect(delta.y).toBeCloseTo(0, 9);
+  });
+
+  it('keeps the soles on the floor', () => {
+    const poses: Record<string, number>[] = [{ 'knees.flex': 60 }, { 'hips.abduct': 30 }, { 'hips.flex.R': 90, 'knees.flex.R': 100 }];
+    for (const pose of poses) {
+      expect(Math.abs(lowestSole(pinned(pose)))).toBeLessThan(EPS);
+    }
   });
 });

@@ -50,7 +50,7 @@ function limb(side: Side): BoneSpec[] {
   return [
     { name: `shoulder.${side}`, parent: 'chest', offset: [s * D.shoulderHalfWidth, D.shoulderDrop, 0], axis: 'down', group: 'shoulders', side },
     { name: `elbow.${side}`, parent: `shoulder.${side}`, offset: [0, -D.upperArm, 0], axis: 'down', group: 'elbows', side },
-    { name: `hand.${side}`, parent: `elbow.${side}`, offset: [0, -D.forearm, 0], axis: 'down', side },
+    { name: `hand.${side}`, parent: `elbow.${side}`, offset: [0, -D.forearm, 0], axis: 'down', group: 'wrists', side },
     { name: `handTip.${side}`, parent: `hand.${side}`, offset: [0, -D.hand, 0], axis: 'down', side },
     { name: `hip.${side}`, parent: 'pelvis', offset: [s * D.hipHalfWidth, 0, 0], axis: 'down', group: 'hips', side },
     { name: `knee.${side}`, parent: `hip.${side}`, offset: [0, -D.thigh, 0], axis: 'down', group: 'knees', side },
@@ -62,7 +62,7 @@ function limb(side: Side): BoneSpec[] {
 }
 
 export const BONES: readonly BoneSpec[] = [
-  { name: 'root', parent: null, offset: [0, 0, 0], axis: 'up' },
+  { name: 'root', parent: null, offset: [0, 0, 0], axis: 'up', group: 'root' },
   { name: 'pelvis', parent: 'root', offset: [0, D.hipHeight, 0], axis: 'up' },
   { name: 'spine', parent: 'pelvis', offset: [0, 0, 0], axis: 'up', group: 'spine' },
   { name: 'chest', parent: 'spine', offset: [0, D.lumbar, 0], axis: 'up', group: 'chest' },
@@ -127,7 +127,8 @@ const rad = (deg: number): number => (deg * Math.PI) / 180;
  * Sign convention:
  *  - up bones pitch forward on +X, down bones on -X;
  *  - knee flexion is the exception: +X, swinging the shin backward;
- *  - abduction is Z, mirrored between left and right.
+ *  - abduction is Z, mirrored between left and right;
+ *  - the root yaws about Y (its travel is translation, applied in applyPose).
  */
 export function rotationFor(
   spec: BoneSpec,
@@ -146,6 +147,12 @@ export function rotationFor(
       return { x: -rad(read(group, 'flex')), y: 0, z: s * rad(read(group, 'abduct')) };
     case 'elbows':
       return { x: -rad(read(group, 'flex')), y: 0, z: 0 };
+    case 'wrists':
+      // A hanging bone, like the elbow: flexion carries the fingertips forward.
+      return { x: -rad(read(group, 'flex')), y: 0, z: s * rad(read(group, 'abduct')) };
+    case 'root':
+      // Yaw about +Y. Positive turns the figure to its left (+Z toward +X).
+      return { x: 0, y: rad(read(group, 'turn')), z: 0 };
     case 'hips':
       return { x: -rad(read(group, 'flex')), y: 0, z: s * rad(read(group, 'abduct')) };
     case 'knees':
@@ -156,3 +163,14 @@ export function rotationFor(
       return { x: 0, y: 0, z: 0 };
   }
 }
+
+/** Neutral-pose world position of every bone: the sum of offsets down the hierarchy. */
+export function neutralPositions(): Map<string, [number, number, number]> {
+  const out = new Map<string, [number, number, number]>();
+  for (const bone of BONES) {
+    const parent = bone.parent === null ? ([0, 0, 0] as [number, number, number]) : out.get(bone.parent)!;
+    out.set(bone.name, [parent[0] + bone.offset[0], parent[1] + bone.offset[1], parent[2] + bone.offset[2]]);
+  }
+  return out;
+}
+
