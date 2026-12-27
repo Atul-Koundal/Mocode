@@ -56,6 +56,14 @@ the examples.
 Parts overlap slightly across each joint so no crack opens when it bends. There is no
 smooth skinning yet.
 
+## Wrists and root travel
+
+`wrists` drive the hand bones (`flex` carries the fingertips forward; `abduct` moves the
+hand away from the midline). `root` translates the whole figure in world axes
+(`forward` +Z, `side` +X) and yaws it (`turn`, about +Y; positive turns to the figure's
+left). `applyPose` sets the root's `x`/`z` from the channels; ground lock then adjusts
+`y` only, so travel is never undone.
+
 ## Per-side channels
 
 `applyPose` reads `knees.flex.L` before `knees.flex` for the left knee, and
@@ -69,6 +77,15 @@ not a solver: it only touches Y. It considers the four corners of each sole, not
 the centreline, so a foot rolled by an abducted leg stands on its edge instead of
 sinking into the floor. With `ground-lock: none`, the figure is left
 where forward kinematics put it — bend a knee and it floats.
+
+## Ground lock modes
+
+`feet` rests the lowest sole contact on `y = 0`. `pin` also translates the root
+horizontally so each planted foot stays where it stood in the neutral pose (plus the
+author's root travel and turn), weighting each foot by how close it is to the floor so a
+foot lifting off never makes the figure jump. Both are pure translations: the pose is
+untouched. `tests/kinematics.test.ts` checks that every bone moves by exactly the same
+vector between the two.
 
 ## Not here
 

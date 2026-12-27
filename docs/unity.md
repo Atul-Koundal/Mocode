@@ -14,6 +14,9 @@ checks every bone against the live skeleton. **It has not been opened in Unity
 yet.** Treat the steps below as the first thing to try, and the checklist as the
 list of things to confirm.
 
+The other engines, and Blender, are in [`engines.md`](engines.md). Both pages describe
+routes that have not been run yet.
+
 ## Try it
 
 1. Install a glTF importer. Unity has no built-in glTF support; the usual choice is
@@ -34,6 +37,9 @@ list of things to confirm.
 - [ ] **How the clip was imported.** Depending on the glTFast version it may arrive
       as a Legacy animation clip rather than a Mecanim one. If so, it plays through the
       `Animation` component instead of an `Animator` controller.
+- [ ] **Root motion.** For `walk-cycle`, the root should travel 1.39 m forward over the
+      clip. Check whether your importer keeps the root translation, and whether you
+      want it as root motion or played in place.
 - [ ] **Looping.** The file holds one cycle (`repeat` is not expanded); set the clip
       to loop in Unity. `--expand-repeat` exports every repeat instead.
 - [ ] **Feet on the floor** at the bottom of the squat.
