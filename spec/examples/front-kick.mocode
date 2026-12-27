@@ -1,0 +1,62 @@
+# Front kick with the right leg, from a guard.
+#
+# Game note: a melee primitive that shows what forward kinematics can and cannot do.
+# The standing foot stays flat and planted; the torso leans back to counter the leg.
+# There is no weight shift (see SPEC, "What version 0.3 does not do"), so the lean is
+# authored by hand with `spine` and `chest`.
+#
+# Landing: the foot is brought back under the hip (hips flex 45, knees flex 92: the knee
+# at about twice the hip keeps the foot under it) and then lowered straight down, so it
+# arrives on its spot instead of landing early and sliding. See march-in-place.mocode.
+# The ankle follows the leg down (dorsiflex 30 easing to 0), otherwise the toe digs below
+# the flat foot's sole plane on the way down and lifts the whole figure.
+#
+# Reading the numbers: the chamber raises the knee (hips flex 90) with the shin hanging
+# (knees flex 100, so the shin is 10 degrees past vertical); the kick extends the knee.
+mocode exercise "Front kick"
+rig humanoid
+pose start = standing
+
+step "Guard" 0s:
+  shoulders: flex 40
+  elbows: flex 130
+  neck: flex 8
+  ground-lock: pin
+
+step "Chamber" 0.3s settle:
+  right.hips: flex 90
+  right.knees: flex 100
+  spine: flex -6
+  chest: flex -4
+  ground-lock: pin
+  cue "Knee up first"
+
+step "Kick" 0.12s snap:
+  right.knees: flex 5
+  right.ankles: dorsiflex -20
+  ground-lock: pin
+  cue "Snap the leg out"
+
+step "Retract" 0.2s settle:
+  right.knees: flex 100
+  right.ankles: dorsiflex 0
+  ground-lock: pin
+
+step "Bring under" 0.2s linear:
+  right.hips: flex 45
+  right.knees: flex 92
+  right.ankles: dorsiflex 30
+  spine: flex -3
+  chest: flex -2
+  ground-lock: pin
+  cue "Foot back under the hip before it comes down"
+
+step "Plant" 0.25s linear:
+  right.hips: flex 0
+  right.knees: flex 0
+  right.ankles: dorsiflex 0
+  spine: flex 0
+  chest: flex 0
+  ground-lock: pin
+
+repeat 2

@@ -1,0 +1,39 @@
+# Nod yes, shake no.
+#
+# Game note: dialogue and reaction layer. Play "yes" or "no" separately by splitting at
+# "Centre". Only the neck moves, so it layers over any body pose without disturbing it.
+mocode exercise "Nod and shake"
+rig humanoid
+pose start = standing
+
+step "Nod down" 0.22s flow:
+  neck: flex 18
+  ground-lock: feet
+
+step "Nod up" 0.22s flow:
+  neck: flex -6
+  ground-lock: feet
+
+step "Nod down" 0.22s flow:
+  neck: flex 18
+  ground-lock: feet
+
+step "Centre" 0.35s settle:
+  neck: flex 0
+  ground-lock: feet
+
+step "Shake left" 0.24s flow:
+  neck: rotate 45
+  ground-lock: feet
+
+step "Shake right" 0.3s flow:
+  neck: rotate -45
+  ground-lock: feet
+
+step "Shake left" 0.3s flow:
+  neck: rotate 45
+  ground-lock: feet
+
+step "Centre" 0.3s settle:
+  neck: rotate 0
+  ground-lock: feet

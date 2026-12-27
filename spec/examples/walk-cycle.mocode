@@ -1,0 +1,199 @@
+# Walk cycle: one stride (two steps), in place, with root travel.
+#
+# Game note: export this with `--format glb` and let the engine loop it. The root
+# travels 1.39 m over the 1.08 s cycle (1.28 m/s); in a game, either play it as root
+# motion or play it in place and move the character at that speed.
+#
+# Root targets are absolute inside a clip, so a travelling clip is authored as ONE cycle
+# (no `repeat`): repeating would send the root back to zero each time. The first step is
+# zero-length, so the clip opens on the heel-strike pose instead of easing in from
+# neutral, and the last step lands on the same pose: the loop seam matches.
+#
+# The numbers come from a gait curve (hip, knee and ankle through six key poses,
+# interpolated to twelve), with each step's root distance solved so the planted foot's
+# average ground speed is zero. `npm run eval` measures the foot skating.
+mocode exercise "Walk cycle"
+rig humanoid
+pose start = standing
+
+step "Contact" 0s linear:
+  left.hips: flex 22
+  left.knees: flex 5
+  left.ankles: dorsiflex 0
+  right.hips: flex -18
+  right.knees: flex 12
+  right.ankles: dorsiflex 10
+  left.shoulders: flex -20
+  right.shoulders: flex 20
+  elbows: flex 30
+  spine: rotate 6
+  root: forward 0.000
+  ground-lock: feet
+
+step "Walk 1" 0.09s linear:
+  left.hips: flex 15
+  left.knees: flex 9.5
+  left.ankles: dorsiflex 3.5
+  right.hips: flex -14.5
+  right.knees: flex 30
+  right.ankles: dorsiflex 18.5
+  left.shoulders: flex -17.5
+  right.shoulders: flex 17.5
+  elbows: flex 26
+  spine: rotate 5
+  root: forward 0.135
+  ground-lock: feet
+
+step "Walk 2" 0.09s linear:
+  left.hips: flex 7
+  left.knees: flex 15
+  left.ankles: dorsiflex 8
+  right.hips: flex -5
+  right.knees: flex 45
+  right.ankles: dorsiflex 25
+  left.shoulders: flex -10
+  right.shoulders: flex 10
+  elbows: flex 18
+  spine: rotate 3
+  root: forward 0.309
+  ground-lock: feet
+
+step "Walk 3" 0.09s linear:
+  left.hips: flex -1
+  left.knees: flex 11
+  left.ankles: dorsiflex 12
+  right.hips: flex 14.5
+  right.knees: flex 38.5
+  right.ankles: dorsiflex 16.5
+  left.shoulders: flex 0
+  right.shoulders: flex 0
+  elbows: flex 14
+  spine: rotate 0
+  root: forward 0.402
+  ground-lock: feet
+
+step "Walk 4" 0.09s linear:
+  left.hips: flex -8
+  left.knees: flex 6
+  left.ankles: dorsiflex 14
+  right.hips: flex 31
+  right.knees: flex 25
+  right.ankles: dorsiflex 5
+  left.shoulders: flex 10
+  right.shoulders: flex -10
+  elbows: flex 18
+  spine: rotate -3
+  root: forward 0.472
+  ground-lock: feet
+
+step "Walk 5" 0.09s linear:
+  left.hips: flex -15
+  left.knees: flex 6.5
+  left.ankles: dorsiflex 11.5
+  right.hips: flex 29.5
+  right.knees: flex 13
+  right.ankles: dorsiflex 1
+  left.shoulders: flex 17.5
+  right.shoulders: flex -17.5
+  elbows: flex 26
+  spine: rotate -5
+  root: forward 0.594
+  ground-lock: feet
+
+step "Walk 6" 0.09s linear:
+  left.hips: flex -18
+  left.knees: flex 12
+  left.ankles: dorsiflex 10
+  right.hips: flex 22
+  right.knees: flex 5
+  right.ankles: dorsiflex 0
+  left.shoulders: flex 20
+  right.shoulders: flex -20
+  elbows: flex 30
+  spine: rotate -6
+  root: forward 0.694
+  ground-lock: feet
+
+step "Walk 7" 0.09s linear:
+  left.hips: flex -14.5
+  left.knees: flex 30
+  left.ankles: dorsiflex 18.5
+  right.hips: flex 15
+  right.knees: flex 9.5
+  right.ankles: dorsiflex 3.5
+  left.shoulders: flex 17.5
+  right.shoulders: flex -17.5
+  elbows: flex 26
+  spine: rotate -5
+  root: forward 0.828
+  ground-lock: feet
+
+step "Walk 8" 0.09s linear:
+  left.hips: flex -5
+  left.knees: flex 45
+  left.ankles: dorsiflex 25
+  right.hips: flex 7
+  right.knees: flex 15
+  right.ankles: dorsiflex 8
+  left.shoulders: flex 10
+  right.shoulders: flex -10
+  elbows: flex 18
+  spine: rotate -3
+  root: forward 1.002
+  ground-lock: feet
+
+step "Walk 9" 0.09s linear:
+  left.hips: flex 14.5
+  left.knees: flex 38.5
+  left.ankles: dorsiflex 16.5
+  right.hips: flex -1
+  right.knees: flex 11
+  right.ankles: dorsiflex 12
+  left.shoulders: flex 0
+  right.shoulders: flex 0
+  elbows: flex 14
+  spine: rotate 0
+  root: forward 1.097
+  ground-lock: feet
+
+step "Walk 10" 0.09s linear:
+  left.hips: flex 31
+  left.knees: flex 25
+  left.ankles: dorsiflex 5
+  right.hips: flex -8
+  right.knees: flex 6
+  right.ankles: dorsiflex 14
+  left.shoulders: flex -10
+  right.shoulders: flex 10
+  elbows: flex 18
+  spine: rotate 3
+  root: forward 1.167
+  ground-lock: feet
+
+step "Walk 11" 0.09s linear:
+  left.hips: flex 29.5
+  left.knees: flex 13
+  left.ankles: dorsiflex 1
+  right.hips: flex -14.5
+  right.knees: flex 6.5
+  right.ankles: dorsiflex 11.5
+  left.shoulders: flex -17.5
+  right.shoulders: flex 17.5
+  elbows: flex 26
+  spine: rotate 5
+  root: forward 1.279
+  ground-lock: feet
+
+step "Walk 12" 0.09s linear:
+  left.hips: flex 22
+  left.knees: flex 5
+  left.ankles: dorsiflex 0
+  right.hips: flex -18
+  right.knees: flex 12
+  right.ankles: dorsiflex 10
+  left.shoulders: flex -20
+  right.shoulders: flex 20
+  elbows: flex 30
+  spine: rotate 6
+  root: forward 1.387
+  ground-lock: feet

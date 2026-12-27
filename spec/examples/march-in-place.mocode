@@ -1,26 +1,55 @@
-# Marching in place. Each knee lifts on its own; ground lock keeps whichever
-# foot is planted on the floor. No weight shift in 0.2, so the pelvis stays
-# put and the planted leg is simply the lower of the two.
+# Marching in place. Each knee lifts on its own; the other foot stays planted.
+#
+# Game note: a locomotion placeholder and a lesson in landing. `ground-lock: pin` keeps
+# the planted foot where it stood, but it cannot tell a foot that is about to land from
+# one that has landed, so the authoring has to do the work:
+#
+#  - Land one foot before lifting the other. If both are in motion at once there is a
+#    moment with neither foot on the floor, and ground lock drops the pelvis to find one.
+#  - Bring the foot back under the hip first, then lower it straight down. With a
+#    straight-down path the knee flexes about twice the hip angle (hips flex 40, knees
+#    flex 82 keeps the foot under the hip).
+#  - Let the ankle follow the leg (dorsiflex 30 easing to 0), otherwise the toe digs
+#    below the flat foot's sole plane and lifts the whole figure.
+#
+# No weight shift in 0.3, so the pelvis stays put and the planted leg is the lower one.
 mocode exercise "March in place"
 rig humanoid
 pose start = standing
 
-step "Lift left" 0.5s settle:
+step "Lift left" 0.35s settle:
   left.hips: flex 80
   left.knees: flex 80
-  ground-lock: feet
+  ground-lock: pin
   cue "Drive the knee to hip height"
 
-step "Plant left, lift right" 0.5s flow:
+step "Bring left under" 0.2s linear:
+  left.hips: flex 40
+  left.knees: flex 82
+  left.ankles: dorsiflex 30
+  ground-lock: pin
+
+step "Plant left" 0.25s linear:
   left.hips: flex 0
   left.knees: flex 0
+  left.ankles: dorsiflex 0
+  ground-lock: pin
+
+step "Lift right" 0.35s settle:
   right.hips: flex 80
   right.knees: flex 80
-  ground-lock: feet
+  ground-lock: pin
 
-step "Plant right" 0.5s drive:
+step "Bring right under" 0.2s linear:
+  right.hips: flex 40
+  right.knees: flex 82
+  right.ankles: dorsiflex 30
+  ground-lock: pin
+
+step "Plant right" 0.25s linear:
   right.hips: flex 0
   right.knees: flex 0
-  ground-lock: feet
+  right.ankles: dorsiflex 0
+  ground-lock: pin
 
-repeat 8
+repeat 6

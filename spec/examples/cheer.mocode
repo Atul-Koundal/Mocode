@@ -1,0 +1,41 @@
+# Cheer: dip, then both arms up.
+#
+# Game note: a victory emote. The knee dip gives the jump its wind-up; with no flight
+# phase (ground lock always plants the lowest foot) the cheer stays on the ground, which
+# reads as a celebration rather than a hop.
+mocode exercise "Cheer"
+rig humanoid
+pose start = standing
+
+step "Dip" 0.22s settle:
+  hips: flex 16
+  knees: flex 30
+  ankles: dorsiflex 14
+  spine: flex 6
+  shoulders: abduct 40, flex 20
+  ground-lock: pin
+
+step "Cheer" 0.28s snap:
+  hips: flex 0
+  knees: flex 0
+  ankles: dorsiflex 0
+  spine: flex -4
+  shoulders: abduct 160, flex 0
+  elbows: flex 14
+  neck: flex -14
+  ground-lock: pin
+  cue "Arms up, chin up"
+
+step "Hold" 0.6s flow:
+  shoulders: abduct 168
+  elbows: flex 8
+  ground-lock: pin
+
+step "Lower" 0.6s settle:
+  spine: flex 0
+  shoulders: abduct 0
+  elbows: flex 0
+  neck: flex 0
+  ground-lock: pin
+
+repeat 2

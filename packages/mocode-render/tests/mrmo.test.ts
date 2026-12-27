@@ -137,7 +137,7 @@ describe('Mr MO on the skeleton', () => {
   // The invariant that makes ground lock honest for a solid body: through every
   // example, the lowest point of the mesh sits on the floor. Not above it, and
   // not through it.
-  for (const file of ['squat', 'deadlift', 'jumping-jacks', 'single-arm-raise', 'march-in-place']) {
+  for (const file of ['squat', 'deadlift', 'jumping-jacks', 'single-arm-raise', 'march-in-place', 'walk-cycle', 'front-kick', 'pick-up', 'throw-overhand']) {
     it(`never sinks into or floats off the floor during ${file}`, async () => {
       const { readFileSync } = await import('node:fs');
       const source = readFileSync(new URL(`../../../spec/examples/${file}.mocode`, import.meta.url), 'utf8');

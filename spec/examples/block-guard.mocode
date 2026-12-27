@@ -1,0 +1,36 @@
+# Block: raise the guard, hold it, drop it.
+#
+# Game note: a defensive stance for a block button. Hold on "Hold" for as long as the
+# button is down. The hands stop at face height in front of the head, elbows tucked,
+# and the knees soften so the figure looks braced.
+mocode exercise "Block"
+rig humanoid
+pose start = standing
+
+step "Raise" 0.25s drive:
+  shoulders: flex 40
+  elbows: flex 130
+  neck: flex 10
+  spine: flex 8
+  hips: flex 14
+  knees: flex 24
+  ankles: dorsiflex 10
+  ground-lock: pin
+  cue "Chin down, elbows in"
+
+step "Hold" 0.8s flow:
+  elbows: flex 136
+  spine: flex 10
+  ground-lock: pin
+
+step "Drop" 0.4s settle:
+  shoulders: flex 0
+  elbows: flex 0
+  neck: flex 0
+  spine: flex 0
+  hips: flex 0
+  knees: flex 0
+  ankles: dorsiflex 0
+  ground-lock: pin
+
+repeat 2

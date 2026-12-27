@@ -11,7 +11,7 @@ step "Descend" 1.6s settle:
   knees: flex 92
   ankles: dorsiflex 12
   shoulders: flex 110
-  ground-lock: feet
+  ground-lock: pin
   cue "Sit the hips back, keep the chest tall"
 
 step "Drive up" 1.2s drive:
@@ -20,7 +20,7 @@ step "Drive up" 1.2s drive:
   knees: flex 0
   ankles: dorsiflex 0
   shoulders: flex 0
-  ground-lock: feet
+  ground-lock: pin
   cue "Push the floor away"
 
 repeat 8

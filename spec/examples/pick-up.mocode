@@ -1,0 +1,39 @@
+# Pick up an object from the floor, and carry it.
+#
+# Game note: a one-shot interaction, not a loop: it ends carrying the object at the
+# chest. Trigger the pick-up at "Grab". The hands go to floor level in front of the
+# feet; with no inverse kinematics the object position is authored, not reached for, so
+# place objects about 0.2 m in front of the character.
+mocode exercise "Pick up"
+rig humanoid
+pose start = standing
+
+step "Squat down" 0.9s settle:
+  hips: flex 105
+  knees: flex 125
+  ankles: dorsiflex 20
+  spine: flex 38
+  chest: flex 8
+  neck: flex -38
+  shoulders: flex 78
+  elbows: flex 10
+  ground-lock: pin
+  cue "Bend the knees, reach with a long back"
+
+step "Grab" 0.35s flow:
+  elbows: flex 30
+  wrists: flex 20
+  ground-lock: pin
+
+step "Stand with it" 1.0s drive:
+  hips: flex 0
+  knees: flex 0
+  ankles: dorsiflex 0
+  spine: flex 0
+  chest: flex 0
+  neck: flex 0
+  shoulders: flex 25
+  elbows: flex 95
+  wrists: flex 10
+  ground-lock: pin
+  cue "Drive up through the legs, hold it close"

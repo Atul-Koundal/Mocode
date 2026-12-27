@@ -12,6 +12,9 @@
 #   shoulders: flex 70     the arms hang off the chest, which is pitched
 #                          spine 45 + chest 25 = 70 degrees, so they must swing
 #                          forward by the same amount to hang straight down.
+#   neck: flex -48         the head rides the same pitch, so the neck extends to keep
+#                          the eyes forward (-70 would point them level; -48 is a
+#                          neutral-spine gaze a few metres ahead on the floor).
 mocode exercise "Conventional deadlift"
 rig humanoid
 pose start = standing
@@ -22,7 +25,8 @@ step "Hinge to the bar" 1.8s settle:
   knees: flex 25
   ankles: dorsiflex 25
   shoulders: flex 70
-  ground-lock: feet
+  neck: flex -48
+  ground-lock: pin
   cue "Push the hips back, let the bar drag the shins"
 
 step "Lock out" 1.4s drive:
@@ -31,7 +35,8 @@ step "Lock out" 1.4s drive:
   knees: flex 0
   ankles: dorsiflex 0
   shoulders: flex 0
-  ground-lock: feet
+  neck: flex 0
+  ground-lock: pin
   cue "Stand tall, squeeze the glutes"
 
 repeat 5

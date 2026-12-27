@@ -1,0 +1,57 @@
+# Overhand throw with the right arm.
+#
+# Game note: a ranged attack. Release on "Throw", about a third of the way through it.
+# The cock-back and the throw are driven by the torso twist (`spine: rotate`: negative
+# brings the right shoulder back), and the arm follows it. The arm is cocked with a
+# moderate abduction (40) so `flex -60` swings it back: with the arm out at 90 degrees,
+# `flex` would turn it about its own axis instead (the shoulder has no horizontal-
+# abduction channel in 0.3). There is no weight shift or
+# stepping foot; a game would add a short root-motion lunge.
+mocode exercise "Overhand throw"
+rig humanoid
+pose start = standing
+
+step "Ready" 0s:
+  right.shoulders: flex 30
+  right.elbows: flex 90
+  ground-lock: pin
+
+step "Wind up" 0.45s settle:
+  right.shoulders: abduct 40, flex -60
+  right.elbows: flex 105
+  spine: rotate -40
+  chest: flex -6
+  hips: flex 8
+  knees: flex 12
+  ankles: dorsiflex 4
+  ground-lock: pin
+  cue "Arm back, turn the shoulders"
+
+step "Throw" 0.16s snap:
+  right.shoulders: abduct 40, flex 140
+  right.elbows: flex 15
+  spine: rotate 30
+  chest: flex 6
+  ground-lock: pin
+  cue "Whip it through"
+
+step "Follow through" 0.35s settle:
+  right.shoulders: flex 70
+  right.elbows: flex 40
+  spine: rotate 18, flex 16
+  hips: flex 14
+  knees: flex 14
+  ankles: dorsiflex 0
+  ground-lock: pin
+
+step "Recover" 0.5s flow:
+  right.shoulders: flex 30, abduct 0
+  right.elbows: flex 90
+  spine: rotate 0, flex 0
+  chest: flex 0
+  hips: flex 0
+  knees: flex 0
+  ankles: dorsiflex 0
+  ground-lock: pin
+
+repeat 2

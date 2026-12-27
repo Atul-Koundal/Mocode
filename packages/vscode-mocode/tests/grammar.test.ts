@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { hasErrors, parse } from '@mocode/parser';
+import { hasErrors, parse, JOINT_GROUPS } from '@mocode/parser';
 
 const root = new URL('../../../', import.meta.url);
 const grammar = JSON.parse(readFileSync(new URL('packages/vscode-mocode/syntaxes/mocode.tmLanguage.json', root), 'utf8'));
@@ -42,9 +42,21 @@ describe('TextMate grammar', () => {
 
   it('knows every action word the parser accepts', () => {
     const actions = rules['joint']!.patterns![0]!.match!;
-    for (const word of ['flex', 'extend', 'rotate', 'abduct', 'adduct', 'dorsiflex', 'plantarflex']) {
+    for (const word of ['flex', 'extend', 'rotate', 'abduct', 'adduct', 'dorsiflex', 'plantarflex', 'forward', 'backward', 'left', 'right', 'turn']) {
       expect(new RegExp(actions).test(word)).toBe(true);
     }
+  });
+
+  it('knows every group the parser accepts, including wrists and the root', () => {
+    for (const group of JOINT_GROUPS) {
+      expect(hit('joint', `  ${group}: flex 1`)?.[3], group).toBe(group);
+    }
+    expect(hit('joint', '  left.wrists: flex 10')?.[1]).toBe('left');
+  });
+
+  it('knows every ground-lock value the parser accepts', () => {
+    for (const mode of ['feet', 'pin', 'none']) expect(hit('ground-lock', `  ground-lock: ${mode}`)?.[3]).toBe(mode);
+    expect(hit('ground-lock', '  ground-lock: hands')).toBeNull();
   });
 
   it('knows every timing curve the parser accepts', () => {
@@ -59,15 +71,31 @@ describe('spec examples', () => {
   const dir = new URL('spec/examples/', root);
   const files = readdirSync(dir).filter((f) => f.endsWith('.mocode'));
 
-  it('ships the six documented examples', () => {
+  it('ships the documented motion library', () => {
     expect(files.sort()).toEqual([
+      'block-guard.mocode',
+      'cheer.mocode',
       'deadlift.mocode',
+      'front-kick.mocode',
+      'idle-breathe.mocode',
       'jumping-jacks.mocode',
       'lateral-raise.mocode',
       'march-in-place.mocode',
+      'nod-shake.mocode',
+      'pick-up.mocode',
+      'punch-jab-cross.mocode',
       'single-arm-raise.mocode',
-      'squat.mocode'
+      'squat.mocode',
+      'throw-overhand.mocode',
+      'walk-cycle.mocode',
+      'wave.mocode'
     ]);
+  });
+
+  it('gives every example a game note or a reason to exist: a header comment', () => {
+    for (const file of files) {
+      expect(readFileSync(new URL(file, dir), 'utf8').trimStart().startsWith('#'), file).toBe(true);
+    }
   });
 
   for (const file of files) {

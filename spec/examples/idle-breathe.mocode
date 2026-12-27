@@ -1,0 +1,37 @@
+# Idle breathing: a standing figure that is alive without going anywhere.
+#
+# Game note: the base layer under everything else. A 4 s loop of a few degrees at the
+# chest and neck; layer it under a weapon or tool pose, or blend into it when the player
+# lets go of the controls.
+mocode exercise "Idle breathing"
+rig humanoid
+pose start = standing
+
+# Relaxed, slightly bent elbows, and the pose the loop returns to.
+step "Relaxed" 0s:
+  elbows: flex 8
+  wrists: flex 4
+  ground-lock: feet
+
+# The chest opens, and the neck gives a little back so the head stays still: stacking the
+# chest, spine and neck would sway the head about 5 cm, which is not subtle.
+step "Inhale" 1.8s flow:
+  chest: flex -2
+  spine: flex -0.5
+  neck: flex 2
+  shoulders: flex 2
+  ground-lock: feet
+
+step "Exhale" 2.2s flow:
+  chest: flex 0.5
+  spine: flex 0
+  neck: flex -0.5
+  shoulders: flex 0
+  ground-lock: feet
+
+step "Settle" 0.6s flow:
+  chest: flex 0
+  neck: flex 0
+  ground-lock: feet
+
+repeat 3

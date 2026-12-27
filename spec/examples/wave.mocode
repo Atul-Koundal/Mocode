@@ -1,0 +1,43 @@
+# Wave hello with the right arm.
+#
+# Game note: an emote or a greeting. The arm goes up and out, the forearm sweeps from
+# side to side four times, and it comes down. The sweep is the `abduct` channel on the
+# shoulder with a small flick from the wrist, so it also reads as a wave from a distance.
+mocode exercise "Wave"
+rig humanoid
+pose start = standing
+
+step "Raise" 0.45s settle:
+  right.shoulders: abduct 125
+  right.elbows: flex 25
+  neck: flex -4
+  ground-lock: feet
+
+step "Wave out" 0.28s flow:
+  right.shoulders: abduct 150
+  right.wrists: abduct 18
+  ground-lock: feet
+
+step "Wave in" 0.28s flow:
+  right.shoulders: abduct 112
+  right.wrists: abduct -12
+  ground-lock: feet
+
+step "Wave out" 0.28s flow:
+  right.shoulders: abduct 150
+  right.wrists: abduct 18
+  ground-lock: feet
+
+step "Wave in" 0.28s flow:
+  right.shoulders: abduct 112
+  right.wrists: abduct -12
+  ground-lock: feet
+
+step "Lower" 0.5s settle:
+  right.shoulders: abduct 0
+  right.elbows: flex 0
+  right.wrists: abduct 0
+  neck: flex 0
+  ground-lock: feet
+
+repeat 2

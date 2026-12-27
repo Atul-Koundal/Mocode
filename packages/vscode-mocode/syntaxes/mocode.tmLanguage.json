@@ -54,7 +54,7 @@
       "captures": { "1": { "name": "keyword.other.cue.mocode" }, "2": { "name": "string.quoted.double.mocode" } }
     },
     "ground-lock": {
-      "match": "^\\s*(ground-lock)\\s*(:)\\s*(feet|none)",
+      "match": "^\\s*(ground-lock)\\s*(:)\\s*(feet|pin|none)",
       "captures": {
         "1": { "name": "keyword.other.ground-lock.mocode" },
         "2": { "name": "punctuation.separator.mocode" },
@@ -66,7 +66,7 @@
       "captures": { "1": { "name": "keyword.control.repeat.mocode" }, "2": { "name": "constant.numeric.mocode" } }
     },
     "joint": {
-      "begin": "^\\s*(?:(left|right)(\\.))?(spine|chest|neck|shoulders|elbows|hips|knees|ankles)\\s*(:)",
+      "begin": "^\\s*(?:(left|right)(\\.))?(spine|chest|neck|shoulders|elbows|wrists|hips|knees|ankles|root)\\s*(:)",
       "beginCaptures": {
         "1": { "name": "storage.modifier.side.mocode" },
         "2": { "name": "punctuation.accessor.mocode" },
@@ -75,7 +75,7 @@
       },
       "end": "$|(?=#)",
       "patterns": [
-        { "match": "\\b(flex|extend|rotate|abduct|adduct|dorsiflex|plantarflex)\\b", "name": "support.function.action.mocode" },
+        { "match": "\\b(flex|extend|rotate|abduct|adduct|dorsiflex|plantarflex|forward|backward|left|right|turn)\\b", "name": "support.function.action.mocode" },
         { "match": "[+-]?(?:\\d+\\.?\\d*|\\.\\d+)", "name": "constant.numeric.degrees.mocode" },
         { "match": ",", "name": "punctuation.separator.comma.mocode" }
       ]

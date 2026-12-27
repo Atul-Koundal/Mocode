@@ -1,0 +1,47 @@
+# Jab, cross: a two-punch combination from a guard.
+#
+# Game note: a melee primitive. The hands leave the guard, reach arm's length and come
+# back, so the clip loops cleanly and can be cut at either punch. Trigger the jab and
+# the cross as separate attacks by splitting at "Retract". Feet stay planted; a game
+# would add a lunge with root motion.
+#
+# The torso twist is `spine: rotate`: negative turns the left shoulder forward (the jab),
+# positive the right (the cross).
+mocode exercise "Jab, cross"
+rig humanoid
+pose start = standing
+
+step "Guard" 0s:
+  shoulders: flex 40
+  elbows: flex 130
+  neck: flex 8
+  spine: flex 4
+  ground-lock: pin
+
+step "Jab" 0.12s snap:
+  left.shoulders: flex 90
+  left.elbows: flex 5
+  spine: rotate -10
+  ground-lock: pin
+  cue "Snap it out, rotate the shoulder in"
+
+step "Retract" 0.2s settle:
+  left.shoulders: flex 40
+  left.elbows: flex 130
+  spine: rotate 0
+  ground-lock: pin
+
+step "Cross" 0.14s snap:
+  right.shoulders: flex 90
+  right.elbows: flex 5
+  spine: rotate 16
+  ground-lock: pin
+  cue "Drive from the back shoulder"
+
+step "Recover" 0.3s settle:
+  right.shoulders: flex 40
+  right.elbows: flex 130
+  spine: rotate 0
+  ground-lock: pin
+
+repeat 3
