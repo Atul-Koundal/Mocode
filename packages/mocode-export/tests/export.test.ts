@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse, sampleAt } from '@mocode/parser';
 import { BONES, createSkeleton, poseSkeleton, worldPosition } from '@mocode/render';
@@ -208,5 +209,59 @@ step "a" 1s linear:
     expect(crown[0]).toBeCloseTo(live.x * 100, 2);
     expect(crown[1]).toBeCloseTo(live.y * 100, 2);
     expect(crown[2]).toBeCloseTo(live.z * 100, 2);
+  });
+});
+
+describe('root travel in JSON and BVH', () => {
+  const walk = parse(readFileSync(new URL('../../../spec/examples/walk-cycle.mocode', import.meta.url), 'utf8'));
+  const motion = sampleMotion(walk, 30);
+
+  it('ends exactly on the clip\u2019s duration even when that falls between frames', () => {
+    // 1.08 s at 30 fps: the grid stops at 1.0667 s, so the exact end is added.
+    expect(motion.frames[motion.frames.length - 1]!.time).toBeCloseTo(1.08, 6);
+    expect(motion.frames).toHaveLength(34);
+  });
+
+  it('JSON root travels with the figure and opens on the contact pose', () => {
+    expect(motion.frames[0]!.root[2]).toBeCloseTo(0, 6);
+    expect(motion.frames[motion.frames.length - 1]!.root[2]).toBeCloseTo(1.387, 2);
+    const hip = motion.frames[0]!.rotations[motion.joints.indexOf('hip.L')]![0];
+    expect(Math.abs(hip)).toBeGreaterThan(15); // not neutral at frame zero
+  });
+
+  it('BVH root position channels carry the travel, in centimetres', () => {
+    const bvh = toBVH(motion);
+    const lines = bvh.trim().split('\n');
+    const rows = lines.slice(lines.indexOf('MOTION') + 3).map((r) => r.split(' ').map(Number));
+    expect(rows[0]![2]).toBeCloseTo(0, 3);
+    expect(rows[rows.length - 1]![2]).toBeCloseTo(138.7, 0);
+  });
+
+  it('BVH reproduces forward kinematics through a travelling, turning clip', () => {
+    const doc = parse(`mocode exercise "x"
+step "a" 1s linear:
+  root: forward 1.2, left 0.4, turn 70
+  hips: flex 30
+  left.shoulders: abduct 50
+  ground-lock: pin
+`);
+    const m = sampleMotion(doc, 30);
+    const bvh = toBVH(m);
+    const skeleton = createSkeleton();
+    poseSkeleton(skeleton, sampleAt(doc, 1).channels, 'pin');
+    const leafOrder: string[] = [];
+    const walkBones = (name: string): void => {
+      const kids = BONES.filter((b) => b.parent === name);
+      if (kids.length === 0) leafOrder.push(name);
+      for (const k of kids) walkBones(k.name);
+    };
+    walkBones('root');
+    const sites = bvhEndSites(bvh, 30);
+    sites.forEach((site, k) => {
+      const live = worldPosition(skeleton, leafOrder[k]!);
+      expect(site[0]).toBeCloseTo(live.x * 100, 2);
+      expect(site[1]).toBeCloseTo(live.y * 100, 2);
+      expect(site[2]).toBeCloseTo(live.z * 100, 2);
+    });
   });
 });

@@ -8,6 +8,7 @@ import {
   type MoMaterial,
   type Palette
 } from '@mocode/render';
+import { keyTimes } from './time.js';
 
 /**
  * glTF 2.0 binary export: Mr MO, his skeleton and one animation clip in a
@@ -102,15 +103,6 @@ function linear(hex: number): [number, number, number, number] {
 }
 
 const MATERIAL_ORDER: MoMaterial[] = ['skin', 'shirt', 'shorts', 'shoes', 'trim'];
-
-/** Key times for `duration` at `fps`: every frame, plus the exact end. */
-function keyTimes(duration: number, fps: number): number[] {
-  const times: number[] = [];
-  const whole = Math.floor(duration * fps + 1e-9);
-  for (let i = 0; i <= whole; i++) times.push(i / fps);
-  if (duration - times[times.length - 1]! > 1e-9) times.push(duration);
-  return times;
-}
 
 export function toGLB(doc: MocodeDocument, options: GlbOptions = {}): Uint8Array {
   const fps = Number.isFinite(options.fps) && (options.fps ?? 0) > 0 ? options.fps! : 30;

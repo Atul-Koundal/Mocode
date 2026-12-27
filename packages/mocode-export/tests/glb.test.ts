@@ -1,7 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import validator from 'gltf-validator';
-import { AnimationMixer, PropertyBinding, SkinnedMesh, Vector3, type Object3D } from 'three';
+import { AnimationMixer, LoopOnce, PropertyBinding, SkinnedMesh, Vector3, type AnimationClip, type Object3D } from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { parse, sampleAt, totalDuration } from '@mocode/parser';
 import { BONES, buildMrMo, createSkeleton, poseSkeleton, triangleCount, worldPosition } from '@mocode/render';
@@ -9,6 +9,9 @@ import { boneNodeName, toGLB } from '@mocode/export';
 
 const example = (name: string) => parse(readFileSync(new URL(`../../../spec/examples/${name}.mocode`, import.meta.url), 'utf8'));
 const SQUAT = example('squat');
+const LIBRARY = readdirSync(new URL('../../../spec/examples/', import.meta.url))
+  .filter((f) => f.endsWith('.mocode'))
+  .map((f) => f.replace(/\.mocode$/, ''));
 
 async function load(bytes: Uint8Array): Promise<GLTF> {
   const copy = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
@@ -18,6 +21,16 @@ async function load(bytes: Uint8Array): Promise<GLTF> {
 async function validate(bytes: Uint8Array) {
   const report = await validator.validateBytes(new Uint8Array(bytes));
   return report.issues;
+}
+
+/** Play a clip once and hold its last pose: a looping action would wrap t == duration back to 0. */
+function player(gltf: GLTF): AnimationMixer {
+  const mixer = new AnimationMixer(gltf.scene);
+  const action = mixer.clipAction(gltf.animations[0] as AnimationClip);
+  action.setLoop(LoopOnce, 1);
+  action.clampWhenFinished = true;
+  action.play();
+  return mixer;
 }
 
 const nodeName = (bone: string): string => PropertyBinding.sanitizeNodeName(boneNodeName(bone));
@@ -34,7 +47,7 @@ describe('GLB container', () => {
   });
 
   it('passes the Khronos glTF validator with no errors, warnings or infos', async () => {
-    for (const name of ['squat', 'deadlift', 'jumping-jacks', 'single-arm-raise', 'march-in-place', 'lateral-raise']) {
+    for (const name of LIBRARY) {
       const issues = await validate(toGLB(example(name)));
       expect({ name, errors: issues.numErrors, warnings: issues.numWarnings, infos: issues.numInfos }).toEqual({
         name,
@@ -130,12 +143,11 @@ describe('GLB contents, read back by Three.js GLTFLoader', () => {
 describe('the exported animation reproduces the live skeleton', () => {
   // The decisive test: play the file back through Three's own animation system
   // and compare every bone against forward kinematics of the same document.
-  for (const name of ['squat', 'deadlift', 'jumping-jacks', 'single-arm-raise', 'march-in-place']) {
+  for (const name of ['squat', 'deadlift', 'jumping-jacks', 'single-arm-raise', 'march-in-place', 'walk-cycle', 'front-kick', 'pick-up', 'throw-overhand', 'wave']) {
     it(`matches forward kinematics for every bone through ${name}`, async () => {
       const doc = example(name);
       const gltf = await load(toGLB(doc, { fps: 30 }));
-      const mixer = new AnimationMixer(gltf.scene);
-      mixer.clipAction(gltf.animations[0]!).play();
+      const mixer = player(gltf);
       const single = { ...doc, repeat: 1 };
       const live = createSkeleton();
       const duration = totalDuration(single);
@@ -159,8 +171,7 @@ describe('the exported animation reproduces the live skeleton', () => {
 
   it('keeps Mr MO\u2019s lowest vertex on the floor at every keyframe of the squat, read from the file', async () => {
     const gltf = await load(toGLB(SQUAT));
-    const mixer = new AnimationMixer(gltf.scene);
-    mixer.clipAction(gltf.animations[0]!).play();
+    const mixer = player(gltf);
     const skinned: SkinnedMesh[] = [];
     gltf.scene.traverse((o) => {
       if ((o as SkinnedMesh).isSkinnedMesh) skinned.push(o as SkinnedMesh);
@@ -181,5 +192,58 @@ describe('the exported animation reproduces the live skeleton', () => {
       }
       expect(Math.abs(lowest)).toBeLessThan(1e-3); // float32 keyframes + float32 vertices
     }
+  });
+});
+
+describe('root travel in the exported clip', () => {
+  const WALK = example('walk-cycle');
+
+  it('carries the root\u2019s translation: the file walks 1.39 m', async () => {
+    const gltf = await load(toGLB(WALK));
+    const mixer = player(gltf);
+    const root = find(gltf.scene, 'root');
+    mixer.setTime(0);
+    const start = root.getWorldPosition(new Vector3());
+    mixer.setTime(gltf.animations[0]!.duration);
+    const end = root.getWorldPosition(new Vector3());
+    expect(end.z - start.z).toBeCloseTo(1.387, 2);
+    expect(Math.abs(end.x - start.x)).toBeLessThan(1e-4);
+  });
+
+  it('has a translation channel on the root and rotation channels on the legs', async () => {
+    const gltf = await load(toGLB(WALK));
+    const names = gltf.animations[0]!.tracks.map((t) => t.name);
+    expect(names).toContain(`${nodeName('root')}.position`);
+    expect(names).toContain(`${nodeName('hip.L')}.quaternion`);
+    expect(names).toContain(`${nodeName('knee.R')}.quaternion`);
+  });
+
+  it('carries a turn as a rotation on the root', async () => {
+    const doc = parse(`mocode exercise "turn"\nstep "a" 1s linear:\n  root: turn 90\n  ground-lock: feet\n`);
+    const gltf = await load(toGLB(doc));
+    const names = gltf.animations[0]!.tracks.map((t) => t.name);
+    expect(names).toContain(`${nodeName('root')}.quaternion`);
+    const mixer = player(gltf);
+    mixer.setTime(1);
+    gltf.scene.updateMatrixWorld(true);
+    const toe = find(gltf.scene, 'toe.L').getWorldPosition(new Vector3());
+    const heel = find(gltf.scene, 'heel.L').getWorldPosition(new Vector3());
+    expect(toe.x - heel.x).toBeGreaterThan(0.2); // facing +X after a left turn
+  });
+
+  it('a clip that opens on a zero-length step starts on that pose at frame zero', async () => {
+    const gltf = await load(toGLB(WALK));
+    const mixer = player(gltf);
+    mixer.setTime(0);
+    gltf.scene.updateMatrixWorld(true);
+    const live = createSkeleton();
+    poseSkeleton(live, sampleAt(WALK, 0).channels, 'feet');
+    for (const bone of ['hip.L', 'knee.R', 'ankle.L', 'handTip.R']) {
+      const a = find(gltf.scene, bone).getWorldPosition(new Vector3());
+      const b = worldPosition(live, bone);
+      expect(a.distanceTo(b)).toBeLessThan(1e-4);
+    }
+    // and it is not the neutral pose
+    expect(worldPosition(live, 'ankle.L').z).toBeGreaterThan(0.2);
   });
 });

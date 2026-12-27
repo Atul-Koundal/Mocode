@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parse } from '@mocode/parser';
-import { sampleMotion, toBVH, toGLB, toJSON } from './index.js';
+import { sampleMotion, toBVH, toGLB, toJSON, unityBundle } from './index.js';
 
 const USAGE =
-  'usage: mocode-export <file.mocode> [--format json|bvh|glb] [--fps 30] [-o out]\n' +
+  'usage: mocode-export <file.mocode> [--format json|bvh|glb|bundle] [--fps 30] [-o out]\n' +
+  '       bundle: a zip with the .glb, .json, .bvh and a README\n' +
   '       glb: Mr MO + one cycle of the clip (add --expand-repeat to export every repeat; --no-mesh for skeleton + clip only)';
 
 function main(argv: string[]): number {
@@ -26,7 +27,7 @@ function main(argv: string[]): number {
       return 0;
     } else file = arg;
   }
-  if (file === undefined || (format !== 'json' && format !== 'bvh' && format !== 'glb') || !(fps > 0)) {
+  if (file === undefined || (format !== 'json' && format !== 'bvh' && format !== 'glb' && format !== 'bundle') || !(fps > 0)) {
     console.error(USAGE);
     return 2;
   }
@@ -38,6 +39,15 @@ function main(argv: string[]): number {
     if (d.severity === 'error') errors++;
   }
   if (errors > 0) return 1;
+
+  if (format === 'bundle') {
+    if (out === undefined) {
+      console.error('bundle is a zip: pass -o <file.zip>');
+      return 2;
+    }
+    writeFileSync(out, unityBundle(doc, { fps, mesh, expandRepeat }).bytes);
+    return 0;
+  }
 
   if (format === 'glb') {
     if (out === undefined) {

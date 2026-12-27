@@ -15,6 +15,19 @@ toBVH(motion);    // BVH, centimetres, XYZ Euler
 mocode-export squat.mocode --format bvh --fps 30 -o squat.bvh
 ```
 
+## Bundle, and the JSON schema
+
+```
+mocode-export walk-cycle.mocode --format bundle -o walk.zip
+```
+
+A zip with the `.glb`, `.json`, `.bvh` and a README, from `unityBundle(doc)`. The zip
+writer is hand-written (stored entries, no dependencies, deterministic bytes); its tests
+read it back with an independent bitwise CRC-32, and Python's `zipfile` accepts it.
+
+The `.json` is described by [`spec/motion.schema.json`](../../spec/motion.schema.json);
+the tests validate every example's export against it and check that mutated files fail.
+
 ## GLB: Mr MO plus a clip
 
 ```

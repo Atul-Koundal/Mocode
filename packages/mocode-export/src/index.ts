@@ -1,5 +1,6 @@
 import { sampleAt, totalDuration, type MocodeDocument } from '@mocode/parser';
 import { BONES, createSkeleton, poseSkeleton, type Skeleton } from '@mocode/render';
+import { keyTimes } from './time.js';
 
 /**
  * Motion export. Frames come from the same sampler and the same forward
@@ -24,6 +25,8 @@ export interface Motion {
 }
 
 export { toGLB, boneNodeName, type GlbOptions } from './glb.js';
+export { unityBundle, slugOf, type BundleOptions } from './bundle.js';
+export { zipStore, crc32, type ZipEntry } from './zip.js';
 
 const DEG = 180 / Math.PI;
 const round = (v: number, places = 5): number => {
@@ -50,13 +53,12 @@ export function jointOrder(): string[] {
 export function sampleMotion(doc: MocodeDocument, fps = 30): Motion {
   const safeFps = Number.isFinite(fps) && fps > 0 ? fps : 30;
   const duration = totalDuration(doc);
-  const count = Math.floor(duration * safeFps + 1e-9) + 1;
+  const grid = keyTimes(duration, safeFps);
   const joints = jointOrder();
   const skeleton: Skeleton = createSkeleton();
   const frames: MotionFrame[] = [];
 
-  for (let i = 0; i < count; i++) {
-    const time = Math.min(duration, i / safeFps);
+  for (const time of grid) {
     const sample = sampleAt(doc, time);
     poseSkeleton(skeleton, sample.channels, sample.groundLock);
     const root = skeleton.root.position;

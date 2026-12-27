@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/Atul-Koundal/Mocode/blob/main/spec/motion.schema.json",
+  "title": "mocode-motion",
+  "description": "The motion file written by `mocode-export --format json`. Lengths are metres, angles are degrees. Each frame lists one [x, y, z] Euler rotation (order XYZ) per entry of `joints`, in the same order. The root translation is in world axes: +Z forward, +X the figure's left, +Y up. Fields beyond these are not allowed in version 1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "title", "fps", "duration", "units", "rotationOrder", "joints", "frames"],
+  "properties": {
+    "format": { "const": "mocode-motion" },
+    "version": { "const": 1 },
+    "title": { "type": "string" },
+    "fps": { "type": "number", "exclusiveMinimum": 0 },
+    "duration": { "type": "number", "minimum": 0, "description": "Seconds. The last frame's `t` equals this." },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["length", "angle"],
+      "properties": { "length": { "const": "m" }, "angle": { "const": "deg" } }
+    },
+    "rotationOrder": { "const": "XYZ" },
+    "joints": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Bone names, depth-first from `root`. Leaf bones (crown, handTip, heel, toe) carry no rotation."
+    },
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["t", "root", "rotations"],
+        "properties": {
+          "t": { "type": "number", "minimum": 0 },
+          "root": { "$ref": "#/definitions/vec3" },
+          "rotations": { "type": "array", "items": { "$ref": "#/definitions/vec3" } }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "vec3": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } }
+  }
+}
