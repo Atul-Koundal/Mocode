@@ -23,6 +23,8 @@ export interface Motion {
   readonly frames: readonly MotionFrame[];
 }
 
+export { toGLB, boneNodeName, type GlbOptions } from './glb.js';
+
 const DEG = 180 / Math.PI;
 const round = (v: number, places = 5): number => {
   const f = 10 ** places;

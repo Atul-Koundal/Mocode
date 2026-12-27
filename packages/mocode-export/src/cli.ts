@@ -1,26 +1,32 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parse } from '@mocode/parser';
-import { sampleMotion, toBVH, toJSON } from './index.js';
+import { sampleMotion, toBVH, toGLB, toJSON } from './index.js';
 
-const USAGE = 'usage: mocode-export <file.mocode> [--format json|bvh] [--fps 30] [-o out]';
+const USAGE =
+  'usage: mocode-export <file.mocode> [--format json|bvh|glb] [--fps 30] [-o out]\n' +
+  '       glb: Mr MO + one cycle of the clip (add --expand-repeat to export every repeat; --no-mesh for skeleton + clip only)';
 
 function main(argv: string[]): number {
   let file: string | undefined;
   let format = 'json';
   let fps = 30;
   let out: string | undefined;
+  let expandRepeat = false;
+  let mesh = true;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     if (arg === '--format') format = argv[++i] ?? '';
     else if (arg === '--fps') fps = Number(argv[++i]);
     else if (arg === '-o') out = argv[++i];
+    else if (arg === '--expand-repeat') expandRepeat = true;
+    else if (arg === '--no-mesh') mesh = false;
     else if (arg === '-h' || arg === '--help') {
       console.log(USAGE);
       return 0;
     } else file = arg;
   }
-  if (file === undefined || (format !== 'json' && format !== 'bvh') || !(fps > 0)) {
+  if (file === undefined || (format !== 'json' && format !== 'bvh' && format !== 'glb') || !(fps > 0)) {
     console.error(USAGE);
     return 2;
   }
@@ -32,6 +38,15 @@ function main(argv: string[]): number {
     if (d.severity === 'error') errors++;
   }
   if (errors > 0) return 1;
+
+  if (format === 'glb') {
+    if (out === undefined) {
+      console.error('glb is binary: pass -o <file.glb>');
+      return 2;
+    }
+    writeFileSync(out, toGLB(doc, { fps, mesh, expandRepeat }));
+    return 0;
+  }
 
   const motion = sampleMotion(doc, fps);
   const text = format === 'bvh' ? toBVH(motion) : toJSON(motion);
