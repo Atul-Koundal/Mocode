@@ -75,6 +75,28 @@ export const BONES: readonly BoneSpec[] = [
 
 export const SOLE_POINTS: readonly string[] = ['heel.L', 'toe.L', 'heel.R', 'toe.R'];
 
+/** Half the shoe width in metres. Also the lateral extent of the sole contacts. */
+export const FOOT_HALF_WIDTH = 0.045;
+
+export interface SoleContact {
+  readonly bone: string;
+  /** Position in the bone's local space, metres. */
+  readonly offset: readonly [number, number, number];
+}
+
+/**
+ * Points that may touch the floor: the four corners of each sole. Ground lock
+ * rests the lowest of these on y = 0, so a foot that rolls with an abducted leg
+ * stands on its edge instead of sinking into the floor.
+ */
+export const SOLE_CONTACTS: readonly SoleContact[] = (['L', 'R'] as const).flatMap((side) =>
+  ([-1, 1] as const).flatMap((x) =>
+    ([-D.heelBack, D.toeForward] as const).map(
+      (z): SoleContact => ({ bone: `foot.${side}`, offset: [x * FOOT_HALF_WIDTH, -D.ankleHeight, z] })
+    )
+  )
+);
+
 /** Bone pairs that must mirror when no asymmetric channel is set. */
 export const MIRROR_PAIRS: readonly (readonly [string, string])[] = [
   ['shoulder.L', 'shoulder.R'],

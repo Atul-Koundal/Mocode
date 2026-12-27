@@ -6,7 +6,7 @@ import {
   type GroundLock,
   type JointGroup
 } from '@mocode/parser';
-import { BONES, rotationFor, SOLE_POINTS, type BoneSpec } from './rig.js';
+import { BONES, rotationFor, SOLE_CONTACTS, SOLE_POINTS, type BoneSpec } from './rig.js';
 
 export interface Skeleton {
   readonly root: Object3D;
@@ -66,11 +66,17 @@ export function applyPose(skeleton: Skeleton, channels: Readonly<Record<ChannelK
   skeleton.root.updateMatrixWorld(true);
 }
 
-/** Lowest sole point in world space. */
+/** Lowest sole point in world space: the heel/toe centre points and every sole corner. */
 export function lowestSole(skeleton: Skeleton): number {
   let lowest = Number.POSITIVE_INFINITY;
   for (const name of SOLE_POINTS) {
     lowest = Math.min(lowest, worldPosition(skeleton, name).y);
+  }
+  const point = new Vector3();
+  for (const contact of SOLE_CONTACTS) {
+    point.set(contact.offset[0], contact.offset[1], contact.offset[2]);
+    nodeOf(skeleton, contact.bone).localToWorld(point);
+    lowest = Math.min(lowest, point.y);
   }
   return lowest;
 }
