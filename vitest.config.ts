@@ -9,7 +9,8 @@ export default defineConfig({
       '@mocode/parser': src('mocode-parser'),
       '@mocode/render': src('mocode-render'),
       '@mocode/share': src('mocode-share'),
-      '@mocode/export': src('mocode-export')
+      '@mocode/export': src('mocode-export'),
+      '@mocode/edit': src('mocode-edit')
     }
   },
   test: {

@@ -4,6 +4,7 @@
     { "path": "packages/mocode-parser" },
     { "path": "packages/mocode-render" },
     { "path": "packages/mocode-share" },
+    { "path": "packages/mocode-edit" },
     { "path": "packages/mocode-export" },
     { "path": "packages/mocode-embed" },
     { "path": "packages/mocode-eval" },
