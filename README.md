@@ -1,5 +1,7 @@
 # mocode
 
+**[Try it in the browser](https://atul-koundal.github.io/Mocode/)** · [embed demo](https://atul-koundal.github.io/Mocode/embed.html)
+
 A text format for describing human movement, a parser that validates it against
 joint ranges, and a Three.js renderer that animates it.
 
