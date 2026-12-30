@@ -15,6 +15,7 @@
     "dev": "npm run dev -w playground",
     "typecheck": "tsc -b && tsc -p tsconfig.test.json && npm run typecheck -w mocode-vscode",
     "test": "vitest run",
+    "smoke:packed": "node scripts/smoke-packed.mjs",
     "coverage": "vitest run --coverage",
     "eval": "tsc -b && node packages/mocode-eval/dist/cli.js",
     "build": "tsc -b && npm run build -w playground && npm run build -w mocode-vscode",
