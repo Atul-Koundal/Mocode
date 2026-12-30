@@ -54,6 +54,7 @@ Unreal or Blender: [`docs/engines.md`](docs/engines.md).
 | `npm run dev` | Playground at `localhost:5173`, editing the parser hot-reloads it |
 | `npm run typecheck` | `tsc -b` across every package, plus the test sources |
 | `npm test` | Vitest, run against `src` — no build step needed |
+| `npm run smoke:packed` | After building, pack/install all six public packages in a temporary consumer and exercise their imports and export CLI |
 | `npm run coverage` | The same run with V8 coverage |
 | `npm run eval` | Geometric invariants over every spec example, non-zero on failure |
 | `npm run build` | Package declarations, the playground bundle, the VS Code extension bundle |
